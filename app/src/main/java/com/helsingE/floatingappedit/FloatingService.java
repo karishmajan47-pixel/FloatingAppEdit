@@ -343,46 +343,26 @@ public class FloatingService extends Service {
         }
     }
 
+    // Simplified class name, removed glowing paints
     class GlowColumn extends LinearLayout {
-        Paint bgPaint, glowPaint1, glowPaint2;
+        Paint bgPaint;
         public GlowColumn(Context context) {
             super(context);
             setOrientation(VERTICAL);
             setPadding(dp(15), dp(15), dp(15), dp(15));
             bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             bgPaint.setColor(Color.parseColor("#DD000000")); 
-            glowPaint1 = new Paint(Paint.ANTI_ALIAS_FLAG);
-            glowPaint1.setStyle(Paint.Style.STROKE);
-            glowPaint1.setStrokeWidth(dp(8));
-            glowPaint1.setAlpha(100); 
-            glowPaint2 = new Paint(Paint.ANTI_ALIAS_FLAG);
-            glowPaint2.setStyle(Paint.Style.STROKE);
-            glowPaint2.setStrokeWidth(dp(3)); 
         }
         @Override protected void onDraw(Canvas canvas) {
             float rad = dp(12);
             RectF r = new RectF(dp(4), dp(4), getWidth() - dp(4), getHeight() - dp(4));
             canvas.drawRoundRect(r, rad, rad, bgPaint);
-            canvas.drawRoundRect(r, rad, rad, glowPaint1);
-            canvas.drawRoundRect(r, rad, rad, glowPaint2);
             super.onDraw(canvas);
         }
     }
 
     void setupTimeColumn() {
         GlowColumn layout = new GlowColumn(this);
-        
-        handler.post(new Runnable() {
-            float hue = 0;
-            @Override public void run() {
-                hue = (hue + 4) % 360;
-                int color = Color.HSVToColor(new float[]{hue, 1f, 1f});
-                layout.glowPaint1.setColor(color);
-                layout.glowPaint2.setColor(color);
-                layout.invalidate();
-                handler.postDelayed(this, 50);
-            }
-        });
 
         String[] labels = {"IN: ", "PK: ", "MG: ", "PH: ", "US: "};
         for(int i=0; i<5; i++) {
@@ -407,7 +387,7 @@ public class FloatingService extends Service {
         
         timeParams.gravity = Gravity.TOP | Gravity.START;
         timeParams.x = dp(10);
-        timeParams.y = dp(50); // Set initial position
+        timeParams.y = dp(50);
 
         timeColumn = layout;
         
@@ -451,4 +431,4 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
-				}
+									}
