@@ -1,7 +1,37 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v5
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Show File Structure (Debug)
+      run: ls -R
+
     - name: Grant execute permission for gradlew
-      working-directory: ./FloatingAppEdit  # Change this to your actual folder name
+      working-directory: ./FloatingAppEdit
       run: chmod +x gradlew
 
     - name: Build with Gradle
-      working-directory: ./FloatingAppEdit  # Change this to your actual folder name
+      working-directory: ./FloatingAppEdit
       run: ./gradlew assembleDebug
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-debug
+        path: "**/build/outputs/apk/debug/*.apk"
