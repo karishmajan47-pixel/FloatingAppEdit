@@ -52,6 +52,10 @@ public class FloatingService extends Service {
     View timeColumn;
     WindowManager.LayoutParams timeParams;
 
+    // For translation overlay
+    TextView translationOverlay;
+    WindowManager.LayoutParams translationParams;
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public void onCreate() {
@@ -72,6 +76,7 @@ public class FloatingService extends Service {
         handler.removeCallbacksAndMessages(null);
         if (boardView != null) try { wm.removeView(boardView); } catch (Exception ignored) {}
         if (timeColumn != null) try { wm.removeView(timeColumn); } catch (Exception ignored) {}
+        if (translationOverlay != null) try { wm.removeView(translationOverlay); } catch (Exception ignored) {}
     }
 
     int dp(int d) { return (int)(d * getResources().getDisplayMetrics().density); }
@@ -109,7 +114,7 @@ public class FloatingService extends Service {
     }
 
     class BoardView extends View {
-        Paint ballPaint, ringPaint, textPaint;
+        Paint ballPaint, ringPaint, textPaint, xPaint;
         List<Drawable> icons = new ArrayList<>();
         List<String> packages = new ArrayList<>();
         float rotation = 0f;
@@ -120,7 +125,7 @@ public class FloatingService extends Service {
         long downTime;
         boolean moved;
         long lastTapTime = 0;
-        boolean appsVisible = true;
+        boolean appsVisible = true; // Ring stays visible until X is clicked
 
         BoardView(Context c) {
             super(c);
@@ -133,6 +138,11 @@ public class FloatingService extends Service {
             textPaint.setColor(Color.WHITE);
             textPaint.setTextAlign(Paint.Align.CENTER);
             textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            
+            xPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            xPaint.setColor(Color.WHITE);
+            xPaint.setStyle(Paint.Style.STROKE);
+            xPaint.setStrokeWidth(dp(3));
             
             ballR = dp(22);
             orbitR = dp(65);
@@ -170,6 +180,10 @@ public class FloatingService extends Service {
             ballPaint.setShader(null);
 
             if (appsVisible) {
+                // Draw the X in the center
+                canvas.drawLine(cx - dp(8), cy - dp(8), cx + dp(8), cy + dp(8), xPaint);
+                canvas.drawLine(cx + dp(8), cy - dp(8), cx - dp(8), cy + dp(8), xPaint);
+
                 canvas.drawCircle(cx, cy, orbitR, ringPaint);
                 for (int i = 0; i < 6; i++) {
                     float angle = (float)(2 * Math.PI / 6 * i) + rotation;
@@ -210,9 +224,9 @@ public class FloatingService extends Service {
                     float dist = (float)Math.hypot(dx, dy);
                     
                     if (dist < ballR + dp(5)) {
-                        mode = 1; 
+                        mode = 1; // Center clicked
                     } else {
-                        mode = 2; 
+                        mode = 2; // Ring clicked
                         lastAngle = (float)Math.atan2(dy, dx);
                     }
                     return true;
@@ -245,9 +259,9 @@ public class FloatingService extends Service {
                                 lastTapTime = 0;
                             } else {
                                 lastTapTime = currentTime;
-                                appsVisible = true;
+                                // Toggle Apps on single click of center
+                                appsVisible = !appsVisible;
                                 invalidate();
-                                hideAppsAfterDelay();
                             }
                         } else if (mode == 2) {
                             for (int i = 0; i < 6; i++) {
@@ -269,16 +283,6 @@ public class FloatingService extends Service {
             return false;
         }
 
-        void hideAppsAfterDelay() {
-            handler.removeCallbacksAndMessages(null);
-            handler.postDelayed(new Runnable() {
-                @Override public void run() {
-                    appsVisible = false;
-                    invalidate();
-                }
-            }, 5000); 
-        }
-
         void snapToEdge() {
             int screenW = getResources().getDisplayMetrics().widthPixels;
             int centerX = boardParams.x + getWidth() / 2;
@@ -293,21 +297,7 @@ public class FloatingService extends Service {
 
         void handleDoubleClickTranslate() {
             String lang = prefs.getString("lang", "en");
-            Toast.makeText(FloatingService.this, "Grabbing screen text...", Toast.LENGTH_SHORT).show();
-            
-            try {
-                Intent i = new Intent(Intent.ACTION_TRANSLATE);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(i);
-            } catch (Exception e) {
-                try {
-                    Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://translate.google.com/#auto/" + (lang.equals("ur") ? "ur" : "en")));
-                    web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(web);
-                } catch (Exception e2) {
-                    Toast.makeText(FloatingService.this, "No translation app installed", Toast.LENGTH_SHORT).show();
-                }
-            }
+            showTranslationOverlay();
         }
 
         void handleIconTap(int idx) {
@@ -315,8 +305,7 @@ public class FloatingService extends Service {
             if ("__TRANS__".equals(pkg)) {
                 handleDoubleClickTranslate();
             } else if (pkg != null) {
-                appsVisible = false; 
-                invalidate();
+                // Note: appsVisible is NOT set to false here anymore, so the menu stays open.
                 
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
@@ -325,10 +314,16 @@ public class FloatingService extends Service {
                         ActivityOptions options = ActivityOptions.makeBasic();
                         int sw = getResources().getDisplayMetrics().widthPixels;
                         int sh = getResources().getDisplayMetrics().heightPixels;
-                        int left = (int) (sw * 0.05d);
-                        int top = (int) (sh * 0.10d);
-                        int right = (int) (sw * 0.95d);
-                        int bottom = (int) (sh * 0.60d);
+                        
+                        // Launch app closer to the floating ball
+                        int left = boardParams.x + dp(60);
+                        int top = boardParams.y;
+                        // Make sure it doesn't go off screen
+                        if (left + (sw/2) > sw) left = boardParams.x - (sw/2);
+                        
+                        int right = left + (int) (sw * 0.8d);
+                        int bottom = top + (int) (sh * 0.7d);
+                        
                         options.setLaunchBounds(new Rect(left, top, right, bottom));
                         Bundle bundle = options.toBundle();
                         bundle.putInt("android.activity.windowingMode", 5);
@@ -343,7 +338,7 @@ public class FloatingService extends Service {
         }
     }
 
-    // Simplified class name, removed glowing paints
+    // Modified to use gray background
     class GlowColumn extends LinearLayout {
         Paint bgPaint;
         public GlowColumn(Context context) {
@@ -351,7 +346,7 @@ public class FloatingService extends Service {
             setOrientation(VERTICAL);
             setPadding(dp(15), dp(15), dp(15), dp(15));
             bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            bgPaint.setColor(Color.parseColor("#DD000000")); 
+            bgPaint.setColor(Color.parseColor("#AA808080")); // Semi-transparent Gray
         }
         @Override protected void onDraw(Canvas canvas) {
             float rad = dp(12);
@@ -415,20 +410,60 @@ public class FloatingService extends Service {
         });
     }
 
+    // --- TRANSLATION OVERLAY ---
+    void showTranslationOverlay() {
+        if (translationOverlay != null) return;
+
+        translationOverlay = new TextView(this);
+        translationOverlay.setText("Translating screen... (Touch anywhere to dismiss)");
+        translationOverlay.setTextColor(Color.WHITE);
+        translationOverlay.setTextSize(18f);
+        translationOverlay.setBackgroundColor(Color.parseColor("#CC000000")); // Dark overlay
+        translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
+        translationOverlay.setGravity(Gravity.CENTER);
+
+        // Note: In a real app, your ScreenTranslatorService would grab the text
+        // and update this TextView with the actual translation.
+
+        translationParams = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
+                    WindowManager.LayoutParams.TYPE_PHONE,
+                // FLAG_NOT_FOCUSABLE lets the user touch the text, but to dismiss it we need to catch touches.
+                // For a simple dismiss, we use a full screen transparent touch listener.
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+        );
+        translationParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        translationParams.y = dp(100); // 100dp from bottom
+
+        translationOverlay.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    removeTranslationOverlay();
+                    return true;
+                }
+                return false;
+            }
+        });
+
+        try {
+            wm.addView(translationOverlay, translationParams);
+        } catch (Exception e) {
+            Toast.makeText(this, "Need overlay permission for translation", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    void removeTranslationOverlay() {
+        if (translationOverlay != null) {
+            try { wm.removeView(translationOverlay); } catch (Exception ignored) {}
+            translationOverlay = null;
+        }
+    }
+
     Runnable tick = new Runnable() {
         @Override public void run() {
-            if (timeColumn != null) {
-                LinearLayout layout = (LinearLayout) timeColumn;
-                SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.US);
-                String[] tz = {"Asia/Kolkata", "Asia/Karachi", "Indian/Antananarivo", "Asia/Manila", "America/New_York"};
-                
-                for(int i=0; i<5; i++) {
-                    sdf.setTimeZone(TimeZone.getTimeZone(tz[i]));
-                    TextView tv = (TextView) layout.getChildAt(i);
-                    tv.setText(tv.getTag().toString() + sdf.format(new Date()));
-                }
-            }
-            handler.postDelayed(this, 1000);
-        }
-    };
-									}
+         
