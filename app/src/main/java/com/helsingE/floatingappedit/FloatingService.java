@@ -43,11 +43,9 @@ import java.util.TimeZone;
 
 public class FloatingService extends Service {
     
-    // ADD THESE TWO LINES HERE:
     private WindowManager wm;
-    private View floatingView;
-    
-    // (Keep whatever other variables you already have below, like wm, prefs, handler)
+    private SharedPreferences prefs;
+    private Handler handler = new Handler(Looper.getMainLooper());
     
     BoardView boardView;
     WindowManager.LayoutParams boardParams;
@@ -122,7 +120,7 @@ public class FloatingService extends Service {
         long downTime;
         boolean moved;
         long lastTapTime = 0;
-        boolean appsVisible = true; // Auto-hide toggle
+        boolean appsVisible = true;
 
         BoardView(Context c) {
             super(c);
@@ -212,9 +210,9 @@ public class FloatingService extends Service {
                     float dist = (float)Math.hypot(dx, dy);
                     
                     if (dist < ballR + dp(5)) {
-                        mode = 1; // Touch center to drag
+                        mode = 1; 
                     } else {
-                        mode = 2; // Touch anywhere else to spin
+                        mode = 2; 
                         lastAngle = (float)Math.atan2(dy, dx);
                     }
                     return true;
@@ -247,7 +245,6 @@ public class FloatingService extends Service {
                                 lastTapTime = 0;
                             } else {
                                 lastTapTime = currentTime;
-                                // Show apps on single tap
                                 appsVisible = true;
                                 invalidate();
                                 hideAppsAfterDelay();
@@ -279,7 +276,7 @@ public class FloatingService extends Service {
                     appsVisible = false;
                     invalidate();
                 }
-            }, 5000); // Apps disappear after 5 seconds
+            }, 5000); 
         }
 
         void snapToEdge() {
@@ -298,7 +295,6 @@ public class FloatingService extends Service {
             String lang = prefs.getString("lang", "en");
             Toast.makeText(FloatingService.this, "Grabbing screen text...", Toast.LENGTH_SHORT).show();
             
-            // Since the Accessibility Service is a separate entity, we open the translator
             try {
                 Intent i = new Intent(Intent.ACTION_TRANSLATE);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -319,7 +315,7 @@ public class FloatingService extends Service {
             if ("__TRANS__".equals(pkg)) {
                 handleDoubleClickTranslate();
             } else if (pkg != null) {
-                appsVisible = false; // Hide apps when opening a new app
+                appsVisible = false; 
                 invalidate();
                 
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
@@ -399,18 +395,27 @@ public class FloatingService extends Service {
             layout.addView(tv);
         }
 
-        // THIS GOES IN YOUR ANDROID PROJECT (Java/Kotlin file)  // NOT in the android.yml file
-		
-		WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-        WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.WRAP_CONTENT,
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
-            Window Manager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
-            wm.LayoutParams.TYPE_PHONE,
-        wm.LayoutParams.FLAG_NOT_FOCUSABLE, // <--- THIS IS THE MAGIC FIX
-        PixelFormat.TRANSLUCENT
-);
-        WindowManager.addView(floatingView, params);
+        timeParams = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
+                    WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT
+        );
+        
+        timeParams.gravity = Gravity.TOP | Gravity.START;
+        timeParams.x = dp(10);
+        timeParams.y = dp(50); // Set initial position
+
+        timeColumn = layout;
+        
+        try {
+            wm.addView(timeColumn, timeParams);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         layout.setOnTouchListener(new View.OnTouchListener() {
             int startX, startY; float downRawX, downRawY;
@@ -446,4 +451,4 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
-                        }
+				}
