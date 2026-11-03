@@ -19,19 +19,14 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Show File Structure (Debug)
-      run: ls -R
-
     - name: Grant execute permission for gradlew
-      working-directory: ./FloatingAppEdit
       run: chmod +x gradlew
 
     - name: Build with Gradle
-      working-directory: ./FloatingAppEdit
       run: ./gradlew assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: "**/build/outputs/apk/debug/*.apk"
+        path: app/build/outputs/apk/debug/*.apk
