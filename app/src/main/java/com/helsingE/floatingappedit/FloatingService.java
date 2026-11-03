@@ -127,7 +127,7 @@ public class FloatingService extends Service {
             ballPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             ringPaint.setStyle(Paint.Style.STROKE);
-            ringPaint.setStrokeWidth(dp(1.5f));
+            ringPaint.setStrokeWidth(5);
             ringPaint.setColor(Color.parseColor("#44FFFFFF"));
             textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setColor(Color.WHITE);
