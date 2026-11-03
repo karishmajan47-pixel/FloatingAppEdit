@@ -42,10 +42,12 @@ import java.util.Set;
 import java.util.TimeZone;
 
 public class FloatingService extends Service {
-
-    WindowManager wm;
-    SharedPreferences prefs;
-    Handler handler = new Handler(Looper.getMainLooper());
+    
+    // ADD THESE TWO LINES HERE:
+    private WindowManager wm;
+    private View floatingView;
+    
+    // (Keep whatever other variables you already have below, like wm, prefs, handler)
     
     BoardView boardView;
     WindowManager.LayoutParams boardParams;
@@ -400,15 +402,15 @@ public class FloatingService extends Service {
         // THIS GOES IN YOUR ANDROID PROJECT (Java/Kotlin file)  // NOT in the android.yml file
 		
 		WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-        WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.WRAP_CONTENT,
+        wm.LayoutParams.WRAP_CONTENT,
+        wm.LayoutParams.WRAP_CONTENT,
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
-            WindowManager.LayoutParams.TYPE_PHONE,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, // <--- THIS IS THE MAGIC FIX
+            wm.LayoutParams.TYPE_APPLICATION_OVERLAY : 
+            wm.LayoutParams.TYPE_PHONE,
+        wm.LayoutParams.FLAG_NOT_FOCUSABLE, // <--- THIS IS THE MAGIC FIX
         PixelFormat.TRANSLUCENT
 );
-        windowManager.addView(floatingView, params);
+        wm.addView(floatingView, params);
 
         layout.setOnTouchListener(new View.OnTouchListener() {
             int startX, startY; float downRawX, downRawY;
