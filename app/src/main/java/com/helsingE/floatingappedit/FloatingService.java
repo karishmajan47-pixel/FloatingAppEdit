@@ -61,7 +61,8 @@ public class FloatingService extends Service {
     View timeColumn;
     WindowManager.LayoutParams timeParams;
 
-    LinearLayout translationOverlay;
+    // Translation overlay restored to exactly how it was
+    ScrollView translationOverlay;
     WindowManager.LayoutParams translationParams;
     TextView translationText;
 
@@ -118,14 +119,13 @@ public class FloatingService extends Service {
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | 
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | 
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
         boardParams.gravity = Gravity.TOP | Gravity.START;
         boardParams.x = dp(10);
         boardParams.y = dp(200);
         
-        // THIS IS THE MAGIC FIX: Prevents keyboard from hiding the floating ball
+        // THE FIX: Stops the keyboard from hiding the floating app!
         boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
         
         boardView.reloadIcons();
@@ -337,7 +337,7 @@ public class FloatingService extends Service {
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
             if (pkg != null) {
-                // WE KEEP THE RING OPEN SO YOU CAN STILL SEE IT
+                // THE RING STAYS OPEN UNTIL YOU CLICK IT AGAIN
                 
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
@@ -492,32 +492,17 @@ public class FloatingService extends Service {
         });
     }
 
+    // EXACT translation code that was working perfectly
     void showTranslationOverlay(String text) {
         if (translationOverlay == null) {
-            LinearLayout container = new LinearLayout(this);
-            container.setOrientation(LinearLayout.VERTICAL);
-            container.setBackgroundColor(Color.parseColor("#EE000000")); 
-            container.setPadding(dp(15), dp(10), dp(15), dp(15));
-
-            TextView closeBtn = new TextView(this);
-            closeBtn.setText("X");
-            closeBtn.setTextColor(Color.RED);
-            closeBtn.setTextSize(22f);
-            closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
-            closeBtn.setGravity(Gravity.END);
-            closeBtn.setPadding(0, 0, 0, dp(10));
-            closeBtn.setOnClickListener(v -> removeTranslationOverlay());
-            container.addView(closeBtn);
+            translationOverlay = new ScrollView(this);
+            translationOverlay.setBackgroundColor(Color.parseColor("#EE000000")); 
+            translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
 
             translationText = new TextView(this);
             translationText.setTextColor(Color.WHITE);
             translationText.setTextSize(16f);
-            
-            ScrollView scroll = new ScrollView(this);
-            scroll.addView(translationText);
-            container.addView(scroll);
-
-            translationOverlay = container; 
+            translationOverlay.addView(translationText);
 
             translationParams = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT,
@@ -528,9 +513,16 @@ public class FloatingService extends Service {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT
             );
-            
-            translationParams.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-            translationParams.y = dp(150);
+            translationParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            translationParams.y = dp(100);
+
+            translationOverlay.setOnTouchListener((v, event) -> {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    removeTranslationOverlay();
+                    return true;
+                }
+                return false;
+            });
 
             try {
                 wm.addView(translationOverlay, translationParams);
