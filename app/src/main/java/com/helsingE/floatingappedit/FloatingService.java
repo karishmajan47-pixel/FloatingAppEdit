@@ -35,6 +35,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -369,7 +370,6 @@ public class FloatingService extends Service {
     // Free Google Translate API Call (No API key needed)
     String translateText(String text, String targetLang) {
         try {
-            // Limit text length to avoid URL too long errors
             if (text.length() > 1500) text = text.substring(0, 1500);
 
             String urlStr = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" 
@@ -387,9 +387,8 @@ public class FloatingService extends Service {
             }
             reader.close();
 
-            // Parse the JSON response
-            org.json.JSONArray jsonArray = new org.json.JSONArray(response.toString());
-            org.json.JSONArray translations = jsonArray.getJSONArray(0);
+            JSONArray jsonArray = new JSONArray(response.toString());
+            JSONArray translations = jsonArray.getJSONArray(0);
             
             StringBuilder finalText = new StringBuilder();
             for (int i = 0; i < translations.length(); i++) {
@@ -476,4 +475,7 @@ public class FloatingService extends Service {
     void showTranslationOverlay(String text) {
         if (translationOverlay == null) {
             translationOverlay = new ScrollView(this);
-            translationOverlay.setBackgroundColor(Color.parseColor("#EE0
+            translationOverlay.setBackgroundColor(Color.parseColor("#EE000000")); 
+            translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
+
+            tr
