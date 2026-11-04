@@ -36,7 +36,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONArray;
-import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -78,7 +77,6 @@ public class FloatingService extends Service {
         setupTimeColumn();
         handler.postDelayed(tick, 500);
 
-        // Listen for the text from the Accessibility Service
         IntentFilter filter = new IntentFilter("SCREEN_TEXT_RESULT");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(textReceiver, filter, Context.RECEIVER_EXPORTED);
@@ -300,7 +298,6 @@ public class FloatingService extends Service {
         }
 
         void handleDoubleClickTranslate() {
-            // Tell the Accessibility Service to grab the text!
             Intent intent = new Intent("GRAB_SCREEN_TEXT");
             sendBroadcast(intent);
             
@@ -343,7 +340,6 @@ public class FloatingService extends Service {
         }
     }
 
-    // Receiver for getting the text back from ScreenTranslatorService
     private BroadcastReceiver textReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -355,9 +351,8 @@ public class FloatingService extends Service {
             
             showTranslationOverlay("Translating...");
             
-            // Run network request in background
             new Thread(() -> {
-                String targetLang = prefs.getString("lang", "en"); // 'en' or 'ur'
+                String targetLang = prefs.getString("lang", "en"); 
                 String translated = translateText(rawText, targetLang);
                 
                 handler.post(() -> {
@@ -367,7 +362,6 @@ public class FloatingService extends Service {
         }
     };
 
-    // Free Google Translate API Call (No API key needed)
     String translateText(String text, String targetLang) {
         try {
             if (text.length() > 1500) text = text.substring(0, 1500);
@@ -478,66 +472,62 @@ public class FloatingService extends Service {
             translationOverlay.setBackgroundColor(Color.parseColor("#EE000000")); 
             translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
 
-            translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
-‎
-‎            translationText = new TextView(this);
-‎            translationText.setTextColor(Color.WHITE);
-‎            translationText.setTextSize(16f);
-‎            translationOverlay.addView(translationText);
-‎
-‎            translationParams = new WindowManager.LayoutParams(
-‎                    WindowManager.LayoutParams.MATCH_PARENT,
-‎                    WindowManager.LayoutParams.WRAP_CONTENT,
-‎                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
-‎                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
-‎                        WindowManager.LayoutParams.TYPE_PHONE,
-‎                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-‎                    PixelFormat.TRANSLUCENT
-‎            );
-‎            translationParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-‎            translationParams.y = dp(100);
-‎
-‎            // Touch to dismiss
-‎            translationOverlay.setOnTouchListener((v, event) -> {
-‎                if (event.getAction() == MotionEvent.ACTION_DOWN) {
-‎                    removeTranslationOverlay();
-‎                    return true;
-‎                }
-‎                return false;
-‎            });
-‎
-‎            try {
-‎                wm.addView(translationOverlay, translationParams);
-‎            } catch (Exception e) {
-‎                Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
-‎            }
-‎        }
-‎        
-‎        translationText.setText(text);
-‎    }
-‎
-‎    void removeTranslationOverlay() {
-‎        if (translationOverlay != null) {
-‎            try { wm.removeView(translationOverlay); } catch (Exception ignored) {}
-‎            translationOverlay = null;
-‎        }
-‎    }
-‎
-‎    Runnable tick = new Runnable() {
-‎        @Override public void run() {
-‎            if (timeColumn != null) {
-‎                LinearLayout layout = (LinearLayout) timeColumn;
-‎                SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.US);
-‎                String[] tz = {"Asia/Kolkata", "Asia/Karachi", "Indian/Antananarivo", "Asia/Manila", "America/New_York"};
-‎                
-‎                for(int i=0; i<5; i++) {
-‎                    sdf.setTimeZone(TimeZone.getTimeZone(tz[i]));
-‎                    TextView tv = (TextView) layout.getChildAt(i);
-‎                    tv.setText(tv.getTag().toString() + sdf.format(new Date()));
-‎                }
-‎            }
-‎            handler.postDelayed(this, 1000);
-‎        }
-‎    };
-‎}
-‎
+            translationText = new TextView(this);
+            translationText.setTextColor(Color.WHITE);
+            translationText.setTextSize(16f);
+            translationOverlay.addView(translationText);
+
+            translationParams = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
+                        WindowManager.LayoutParams.TYPE_PHONE,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT
+            );
+            translationParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            translationParams.y = dp(100);
+
+            translationOverlay.setOnTouchListener((v, event) -> {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    removeTranslationOverlay();
+                    return true;
+                }
+                return false;
+            });
+
+            try {
+                wm.addView(translationOverlay, translationParams);
+            } catch (Exception e) {
+                Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
+            }
+        }
+        
+        translationText.setText(text);
+    }
+
+    void removeTranslationOverlay() {
+        if (translationOverlay != null) {
+            try { wm.removeView(translationOverlay); } catch (Exception ignored) {}
+            translationOverlay = null;
+        }
+    }
+
+    Runnable tick = new Runnable() {
+        @Override public void run() {
+            if (timeColumn != null) {
+                LinearLayout layout = (LinearLayout) timeColumn;
+                SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.US);
+                String[] tz = {"Asia/Kolkata", "Asia/Karachi", "Indian/Antananarivo", "Asia/Manila", "America/New_York"};
+                
+                for(int i=0; i<5; i++) {
+                    sdf.setTimeZone(TimeZone.getTimeZone(tz[i]));
+                    TextView tv = (TextView) layout.getChildAt(i);
+                    tv.setText(tv.getTag().toString() + sdf.format(new Date()));
+                }
+            }
+            handler.postDelayed(this, 1000);
+        }
+    };
+}
