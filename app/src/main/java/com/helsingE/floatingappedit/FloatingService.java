@@ -335,8 +335,8 @@ public class FloatingService extends Service {
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
             if (pkg != null) {
-                toggleApps(false);
-
+                // REMOVED toggleApps(false); SO THE RING STAYS OPEN
+                
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
