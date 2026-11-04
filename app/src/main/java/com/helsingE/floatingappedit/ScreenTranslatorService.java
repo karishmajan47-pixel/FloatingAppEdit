@@ -7,17 +7,16 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
-import java.util.List;
 
 public class ScreenTranslatorService extends AccessibilityService {
+
+    private BroadcastReceiver grabTextReceiver;
 
     @Override
     public void onServiceConnected() {
         super.onServiceConnected();
         
-        // Listen for the signal from FloatingService to grab text
-        IntentFilter filter = new IntentFilter("GRAB_SCREEN_TEXT");
-        registerReceiver(new BroadcastReceiver() {
+        grabTextReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
                 String extractedText = getScreenText();
@@ -25,7 +24,22 @@ public class ScreenTranslatorService extends AccessibilityService {
                 reply.putExtra("text", extractedText);
                 sendBroadcast(reply);
             }
-        }, filter, 2);
+        };
+
+        IntentFilter filter = new IntentFilter("GRAB_SCREEN_TEXT");
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(grabTextReceiver, filter, 2); // 2 = RECEIVER_EXPORTED
+        } else {
+            registerReceiver(grabTextReceiver, filter);
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (grabTextReceiver != null) {
+            unregisterReceiver(grabTextReceiver);
+        }
     }
 
     @Override
