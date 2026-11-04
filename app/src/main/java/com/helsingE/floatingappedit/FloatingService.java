@@ -61,7 +61,6 @@ public class FloatingService extends Service {
     View timeColumn;
     WindowManager.LayoutParams timeParams;
 
-    // Translation overlay restored to exactly how it was
     ScrollView translationOverlay;
     WindowManager.LayoutParams translationParams;
     TextView translationText;
@@ -113,21 +112,18 @@ public class FloatingService extends Service {
 
     void setupBoard() {
         boardView = new BoardView(this);
+        // START WITH SMALL SIZE (56dp) SO IT DOES NOT BLOCK ANYTHING WHEN CLOSED
         int size = dp(56); 
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | 
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | 
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
         boardParams.gravity = Gravity.TOP | Gravity.START;
         boardParams.x = dp(10);
         boardParams.y = dp(200);
-        
-        // THE FIX: Stops the keyboard from hiding the floating app!
-        boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
-        
         boardView.reloadIcons();
         
         try {
@@ -174,6 +170,7 @@ public class FloatingService extends Service {
             Set<String> sel = prefs.getStringSet("selected_apps", new java.util.HashSet<String>());
             List<String> pkgList = new ArrayList<>(sel);
             
+            // 6 APPS ONLY
             for (int i = 0; i < 6; i++) {
                 if (i < pkgList.size()) {
                     String pkg = pkgList.get(i);
@@ -242,6 +239,7 @@ public class FloatingService extends Service {
             float dx = e.getX() - cx, dy = e.getY() - cy;
             float dist = (float)Math.hypot(dx, dy);
 
+            // Touch pass-through: block nothing outside the circle
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 float touchableRadius = appsVisible ? (orbitR + iconR + dp(5)) : (ballR + dp(3));
                 if (dist > touchableRadius) {
@@ -337,8 +335,8 @@ public class FloatingService extends Service {
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
             if (pkg != null) {
-                // THE RING STAYS OPEN UNTIL YOU CLICK IT AGAIN
-                
+                toggleApps(false);
+
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -428,6 +426,7 @@ public class FloatingService extends Service {
         public GlowColumn(Context context) {
             super(context);
             setOrientation(VERTICAL);
+            // VERY TIGHT PADDING
             setPadding(dp(4), dp(2), dp(4), dp(2)); 
             
             GradientDrawable shape = new GradientDrawable();
@@ -445,9 +444,10 @@ public class FloatingService extends Service {
         for(int i=0; i<5; i++) {
             TextView tv = new TextView(this);
             tv.setTextColor(Color.WHITE);
+            // SMALLER TEXT SIZE FOR TIGHT FIT
             tv.setTextSize(11f); 
             tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            if(i > 0) tv.setPadding(0, 1, 0, 0); 
+            if(i > 0) tv.setPadding(0, 1, 0, 0); // MINIMAL PADDING BETWEEN ROWS
             tv.setTag(labels[i]);
             layout.addView(tv);
         }
@@ -492,7 +492,6 @@ public class FloatingService extends Service {
         });
     }
 
-    // EXACT translation code that was working perfectly
     void showTranslationOverlay(String text) {
         if (translationOverlay == null) {
             translationOverlay = new ScrollView(this);
