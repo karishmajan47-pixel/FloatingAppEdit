@@ -112,7 +112,7 @@ public class FloatingService extends Service {
 
     void setupBoard() {
         boardView = new BoardView(this);
-        int size = dp(240); 
+        int size = dp(64); 
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
@@ -169,14 +169,34 @@ public class FloatingService extends Service {
             Set<String> sel = prefs.getStringSet("selected_apps", new java.util.HashSet<String>());
             List<String> pkgList = new ArrayList<>(sel);
             
-            for (int i = 0; i < 5; i++) {
+            // CHANGED TO 6 APPS
+            for (int i = 0; i < 6; i++) {
                 if (i < pkgList.size()) {
                     String pkg = pkgList.get(i);
                     try { icons.add(pm.getApplicationIcon(pkg)); packages.add(pkg); }
                     catch (Exception e) { icons.add(null); packages.add(null); }
                 } else { icons.add(null); packages.add(null); }
             }
-            icons.add(null); packages.add("__TRANS__");
+            // REMOVED THE TRANSLATION ICON ADDITION HERE
+            invalidate();
+        }
+
+        void toggleApps(boolean show) {
+            if (appsVisible == show) return;
+            appsVisible = show;
+
+            int smallSize = dp(64);
+            int largeSize = dp(180);
+            int oldSize = boardParams.width;
+            int newSize = appsVisible ? largeSize : smallSize;
+
+            boardParams.x -= (newSize - oldSize) / 2;
+            boardParams.y -= (newSize - oldSize) / 2;
+
+            boardParams.width = newSize;
+            boardParams.height = newSize;
+
+            wm.updateViewLayout(this, boardParams);
             invalidate();
         }
 
@@ -200,22 +220,15 @@ public class FloatingService extends Service {
                     float x = cx + orbitR * (float)Math.cos(angle);
                     float y = cy + orbitR * (float)Math.sin(angle);
 
-                    if (i == 5) {
-                        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
-                        tp.setColor(Color.parseColor("#00BCD4"));
-                        canvas.drawCircle(x, y, iconR, tp);
-                        textPaint.setTextSize(iconR * 1.1f);
-                        canvas.drawText("文", x, y + iconR * 0.4f, textPaint);
+                    // DRAW ALL 6 APPS (NO SPECIAL TRANSLATION ICON)
+                    Drawable d = icons.get(i);
+                    if (d != null) {
+                        d.setBounds((int)(x - iconR), (int)(y - iconR), (int)(x + iconR), (int)(y + iconR));
+                        d.draw(canvas);
                     } else {
-                        Drawable d = icons.get(i);
-                        if (d != null) {
-                            d.setBounds((int)(x - iconR), (int)(y - iconR), (int)(x + iconR), (int)(y + iconR));
-                            d.draw(canvas);
-                        } else {
-                            Paint ep = new Paint(Paint.ANTI_ALIAS_FLAG);
-                            ep.setColor(Color.parseColor("#555555"));
-                            canvas.drawCircle(x, y, iconR, ep);
-                        }
+                        Paint ep = new Paint(Paint.ANTI_ALIAS_FLAG);
+                        ep.setColor(Color.parseColor("#555555"));
+                        canvas.drawCircle(x, y, iconR, ep);
                     }
                 }
             }
@@ -227,12 +240,10 @@ public class FloatingService extends Service {
             float dx = e.getX() - cx, dy = e.getY() - cy;
             float dist = (float)Math.hypot(dx, dy);
 
-            // --- TOUCH PASS-THROUGH FIX ---
-            // If the touch is outside the visible circle, let it pass through to the app below!
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
-                float touchableRadius = appsVisible ? (orbitR + iconR + dp(15)) : (ballR + dp(15));
+                float touchableRadius = appsVisible ? (orbitR + iconR + dp(5)) : (ballR + dp(5));
                 if (dist > touchableRadius) {
-                    return false; // Tell Android: "I don't want this touch, give it to the app behind me"
+                    return false; 
                 }
             }
 
@@ -278,8 +289,7 @@ public class FloatingService extends Service {
                                 lastTapTime = 0;
                             } else {
                                 lastTapTime = currentTime;
-                                appsVisible = !appsVisible;
-                                invalidate();
+                                toggleApps(!appsVisible);
                             }
                         } else if (mode == 2 && appsVisible) {
                             for (int i = 0; i < 6; i++) {
@@ -324,11 +334,10 @@ public class FloatingService extends Service {
 
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
-            if ("__TRANS__".equals(pkg)) {
-                handleDoubleClickTranslate();
-            } else if (pkg != null) {
-                appsVisible = false;
-                invalidate();
+            
+            // ONLY LAUNCH APPS NOW
+            if (pkg != null) {
+                toggleApps(false);
 
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
@@ -415,18 +424,16 @@ public class FloatingService extends Service {
         }
     }
 
-    // --- FIXED BACKGROUND USING GRADIENT DRAWABLE ---
     class GlowColumn extends LinearLayout {
         public GlowColumn(Context context) {
             super(context);
             setOrientation(VERTICAL);
-            setPadding(dp(15), dp(15), dp(15), dp(15));
+            setPadding(dp(6), dp(4), dp(6), dp(4)); 
             
-            // Use a GradientDrawable for a solid background with rounded corners
             GradientDrawable shape = new GradientDrawable();
             shape.setShape(GradientDrawable.RECTANGLE);
-            shape.setColor(Color.parseColor("#EE000000")); // Solid Black Background
-            shape.setCornerRadius(dp(12));
+            shape.setColor(Color.parseColor("#EE000000")); 
+            shape.setCornerRadius(dp(10));
             setBackground(shape);
         }
     }
@@ -438,9 +445,9 @@ public class FloatingService extends Service {
         for(int i=0; i<5; i++) {
             TextView tv = new TextView(this);
             tv.setTextColor(Color.WHITE);
-            tv.setTextSize(13f);
+            tv.setTextSize(12f);
             tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            if(i > 0) tv.setPadding(0, dp(6), 0, 0);
+            if(i > 0) tv.setPadding(0, dp(2), 0, 0);
             tv.setTag(labels[i]);
             layout.addView(tv);
         }
