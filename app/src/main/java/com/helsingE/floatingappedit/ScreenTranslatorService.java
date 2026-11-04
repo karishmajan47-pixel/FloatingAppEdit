@@ -25,7 +25,7 @@ public class ScreenTranslatorService extends AccessibilityService {
                 reply.putExtra("text", extractedText);
                 sendBroadcast(reply);
             }
-        }, filter, Context.RECEIVER_EXPORTED);
+        }, filter, 2);
     }
 
     @Override
