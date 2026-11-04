@@ -78,8 +78,8 @@ public class FloatingService extends Service {
         handler.postDelayed(tick, 500);
 
         IntentFilter filter = new IntentFilter("SCREEN_TEXT_RESULT");
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(textReceiver, filter, Context.RECEIVER_EXPORTED);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(textReceiver, filter, 2); // 2 is the integer value for RECEIVER_EXPORTED
         } else {
             registerReceiver(textReceiver, filter);
         }
