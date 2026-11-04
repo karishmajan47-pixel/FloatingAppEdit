@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
 
         countText = new TextView(this);
         countText.setTextColor(Color.YELLOW);
-        countText.setText("Selected: " + selectedApps.size() + " / 5 apps");
+        countText.setText("Selected: " + selectedApps.size() + " / 6 apps");
         root.addView(countText);
 
         Button startBtn = new Button(this);
@@ -107,9 +107,9 @@ public class MainActivity extends Activity {
                 @Override public void onClick(View v) {
                     CheckBox c = (CheckBox) v;
                     if (c.isChecked()) {
-                        if (selectedApps.size() >= 5) {
+                        if (selectedApps.size() >= 6) {
                             c.setChecked(false);
-                            Toast.makeText(MainActivity.this, "Max 5 apps allowed", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, "Max 6 apps allowed", Toast.LENGTH_SHORT).show();
                         } else {
                             selectedApps.add(pkg);
                         }
