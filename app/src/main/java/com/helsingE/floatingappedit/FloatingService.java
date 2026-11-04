@@ -61,7 +61,7 @@ public class FloatingService extends Service {
     View timeColumn;
     WindowManager.LayoutParams timeParams;
 
-    ScrollView translationOverlay;
+    LinearLayout translationOverlay;
     WindowManager.LayoutParams translationParams;
     TextView translationText;
 
@@ -112,16 +112,23 @@ public class FloatingService extends Service {
 
     void setupBoard() {
         boardView = new BoardView(this);
-        // START WITH SMALL SIZE (56dp) SO IT DOES NOT BLOCK ANYTHING WHEN CLOSED
         int size = dp(56); 
         boardParams = new WindowManager.LayoutParams(
-        size, size,
-        Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
-        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | 
-        WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL |
-        WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM, // <-- This is the magic flag
-        PixelFormat.TRANSLUCENT);
+                size, size,
+                Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | 
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | 
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                PixelFormat.TRANSLUCENT);
+        boardParams.gravity = Gravity.TOP | Gravity.START;
+        boardParams.x = dp(10);
+        boardParams.y = dp(200);
+        
+        // THIS TELLS ANDROID NOT TO RESIZE OR HIDE WHEN KEYBOARD OPENS
+        boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
+        
+        boardView.reloadIcons();
         
         try {
             wm.addView(boardView, boardParams);
@@ -167,7 +174,6 @@ public class FloatingService extends Service {
             Set<String> sel = prefs.getStringSet("selected_apps", new java.util.HashSet<String>());
             List<String> pkgList = new ArrayList<>(sel);
             
-            // 6 APPS ONLY
             for (int i = 0; i < 6; i++) {
                 if (i < pkgList.size()) {
                     String pkg = pkgList.get(i);
@@ -236,7 +242,6 @@ public class FloatingService extends Service {
             float dx = e.getX() - cx, dy = e.getY() - cy;
             float dist = (float)Math.hypot(dx, dy);
 
-            // Touch pass-through: block nothing outside the circle
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 float touchableRadius = appsVisible ? (orbitR + iconR + dp(5)) : (ballR + dp(3));
                 if (dist > touchableRadius) {
@@ -332,7 +337,7 @@ public class FloatingService extends Service {
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
             if (pkg != null) {
-                // REMOVED toggleApps(false); SO THE RING STAYS OPEN
+                // WE DO NOT CALL toggleApps(false) HERE. THE RING STAYS OPEN.
                 
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
@@ -423,7 +428,6 @@ public class FloatingService extends Service {
         public GlowColumn(Context context) {
             super(context);
             setOrientation(VERTICAL);
-            // VERY TIGHT PADDING
             setPadding(dp(4), dp(2), dp(4), dp(2)); 
             
             GradientDrawable shape = new GradientDrawable();
@@ -441,10 +445,9 @@ public class FloatingService extends Service {
         for(int i=0; i<5; i++) {
             TextView tv = new TextView(this);
             tv.setTextColor(Color.WHITE);
-            // SMALLER TEXT SIZE FOR TIGHT FIT
             tv.setTextSize(11f); 
             tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            if(i > 0) tv.setPadding(0, 1, 0, 0); // MINIMAL PADDING BETWEEN ROWS
+            if(i > 0) tv.setPadding(0, 1, 0, 0); 
             tv.setTag(labels[i]);
             layout.addView(tv);
         }
@@ -491,14 +494,30 @@ public class FloatingService extends Service {
 
     void showTranslationOverlay(String text) {
         if (translationOverlay == null) {
-            translationOverlay = new ScrollView(this);
-            translationOverlay.setBackgroundColor(Color.parseColor("#EE000000")); 
-            translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
+            LinearLayout container = new LinearLayout(this);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setBackgroundColor(Color.parseColor("#EE000000")); 
+            container.setPadding(dp(15), dp(10), dp(15), dp(15));
+
+            TextView closeBtn = new TextView(this);
+            closeBtn.setText("X");
+            closeBtn.setTextColor(Color.RED);
+            closeBtn.setTextSize(22f);
+            closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            closeBtn.setGravity(Gravity.END);
+            closeBtn.setPadding(0, 0, 0, dp(10));
+            closeBtn.setOnClickListener(v -> removeTranslationOverlay());
+            container.addView(closeBtn);
 
             translationText = new TextView(this);
             translationText.setTextColor(Color.WHITE);
             translationText.setTextSize(16f);
-            translationOverlay.addView(translationText);
+            
+            ScrollView scroll = new ScrollView(this);
+            scroll.addView(translationText);
+            container.addView(scroll);
+
+            translationOverlay = container; 
 
             translationParams = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT,
@@ -509,16 +528,9 @@ public class FloatingService extends Service {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT
             );
-            translationParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-            translationParams.y = dp(100);
-
-            translationOverlay.setOnTouchListener((v, event) -> {
-                if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    removeTranslationOverlay();
-                    return true;
-                }
-                return false;
-            });
+            
+            translationParams.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            translationParams.y = dp(150);
 
             try {
                 wm.addView(translationOverlay, translationParams);
