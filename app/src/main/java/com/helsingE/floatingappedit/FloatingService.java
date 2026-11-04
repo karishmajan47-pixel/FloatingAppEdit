@@ -478,4 +478,66 @@ public class FloatingService extends Service {
             translationOverlay.setBackgroundColor(Color.parseColor("#EE000000")); 
             translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
 
-            tr
+            translationOverlay.setPadding(dp(20), dp(20), dp(20), dp(20));
+‎
+‎            translationText = new TextView(this);
+‎            translationText.setTextColor(Color.WHITE);
+‎            translationText.setTextSize(16f);
+‎            translationOverlay.addView(translationText);
+‎
+‎            translationParams = new WindowManager.LayoutParams(
+‎                    WindowManager.LayoutParams.MATCH_PARENT,
+‎                    WindowManager.LayoutParams.WRAP_CONTENT,
+‎                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
+‎                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
+‎                        WindowManager.LayoutParams.TYPE_PHONE,
+‎                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+‎                    PixelFormat.TRANSLUCENT
+‎            );
+‎            translationParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+‎            translationParams.y = dp(100);
+‎
+‎            // Touch to dismiss
+‎            translationOverlay.setOnTouchListener((v, event) -> {
+‎                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+‎                    removeTranslationOverlay();
+‎                    return true;
+‎                }
+‎                return false;
+‎            });
+‎
+‎            try {
+‎                wm.addView(translationOverlay, translationParams);
+‎            } catch (Exception e) {
+‎                Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
+‎            }
+‎        }
+‎        
+‎        translationText.setText(text);
+‎    }
+‎
+‎    void removeTranslationOverlay() {
+‎        if (translationOverlay != null) {
+‎            try { wm.removeView(translationOverlay); } catch (Exception ignored) {}
+‎            translationOverlay = null;
+‎        }
+‎    }
+‎
+‎    Runnable tick = new Runnable() {
+‎        @Override public void run() {
+‎            if (timeColumn != null) {
+‎                LinearLayout layout = (LinearLayout) timeColumn;
+‎                SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.US);
+‎                String[] tz = {"Asia/Kolkata", "Asia/Karachi", "Indian/Antananarivo", "Asia/Manila", "America/New_York"};
+‎                
+‎                for(int i=0; i<5; i++) {
+‎                    sdf.setTimeZone(TimeZone.getTimeZone(tz[i]));
+‎                    TextView tv = (TextView) layout.getChildAt(i);
+‎                    tv.setText(tv.getTag().toString() + sdf.format(new Date()));
+‎                }
+‎            }
+‎            handler.postDelayed(this, 1000);
+‎        }
+‎    };
+‎}
+‎
