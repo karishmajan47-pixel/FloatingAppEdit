@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
                         selectedApps.remove(pkg);
                     }
                     prefs.edit().putStringSet("selected_apps", new HashSet<>(selectedApps)).apply();
-                    countText.setText("Selected: " + selectedApps.size() + " / 5 apps");
+                    countText.setText("Selected: " + selectedApps.size() + " / 6 apps");
                 }
             });
             list.addView(cb);
