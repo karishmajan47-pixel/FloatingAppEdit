@@ -79,7 +79,7 @@ public class FloatingService extends Service {
 
         IntentFilter filter = new IntentFilter("SCREEN_TEXT_RESULT");
         if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(textReceiver, filter, 2); // 2 is the integer value for RECEIVER_EXPORTED
+            registerReceiver(textReceiver, filter, 2); 
         } else {
             registerReceiver(textReceiver, filter);
         }
@@ -116,7 +116,9 @@ public class FloatingService extends Service {
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | 
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, // Helps it stay visible on top
                 PixelFormat.TRANSLUCENT);
         boardParams.gravity = Gravity.TOP | Gravity.START;
         boardParams.x = dp(10);
@@ -142,6 +144,9 @@ public class FloatingService extends Service {
         long downTime;
         boolean moved;
         long lastTapTime = 0;
+        
+        // Start hidden
+        boolean appsVisible = false; 
 
         BoardView(Context c) {
             super(c);
@@ -190,27 +195,30 @@ public class FloatingService extends Service {
             canvas.drawCircle(cx, cy, ballR, ballPaint);
             ballPaint.setShader(null);
 
-            canvas.drawCircle(cx, cy, orbitR, ringPaint);
-            for (int i = 0; i < 6; i++) {
-                float angle = (float)(2 * Math.PI / 6 * i) + rotation;
-                float x = cx + orbitR * (float)Math.cos(angle);
-                float y = cy + orbitR * (float)Math.sin(angle);
+            // Only draw the ring if apps are toggled visible
+            if (appsVisible) {
+                canvas.drawCircle(cx, cy, orbitR, ringPaint);
+                for (int i = 0; i < 6; i++) {
+                    float angle = (float)(2 * Math.PI / 6 * i) + rotation;
+                    float x = cx + orbitR * (float)Math.cos(angle);
+                    float y = cy + orbitR * (float)Math.sin(angle);
 
-                if (i == 5) {
-                    Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    tp.setColor(Color.parseColor("#00BCD4"));
-                    canvas.drawCircle(x, y, iconR, tp);
-                    textPaint.setTextSize(iconR * 1.1f);
-                    canvas.drawText("文", x, y + iconR * 0.4f, textPaint);
-                } else {
-                    Drawable d = icons.get(i);
-                    if (d != null) {
-                        d.setBounds((int)(x - iconR), (int)(y - iconR), (int)(x + iconR), (int)(y + iconR));
-                        d.draw(canvas);
+                    if (i == 5) {
+                        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                        tp.setColor(Color.parseColor("#00BCD4"));
+                        canvas.drawCircle(x, y, iconR, tp);
+                        textPaint.setTextSize(iconR * 1.1f);
+                        canvas.drawText("文", x, y + iconR * 0.4f, textPaint);
                     } else {
-                        Paint ep = new Paint(Paint.ANTI_ALIAS_FLAG);
-                        ep.setColor(Color.parseColor("#555555"));
-                        canvas.drawCircle(x, y, iconR, ep);
+                        Drawable d = icons.get(i);
+                        if (d != null) {
+                            d.setBounds((int)(x - iconR), (int)(y - iconR), (int)(x + iconR), (int)(y + iconR));
+                            d.draw(canvas);
+                        } else {
+                            Paint ep = new Paint(Paint.ANTI_ALIAS_FLAG);
+                            ep.setColor(Color.parseColor("#555555"));
+                            canvas.drawCircle(x, y, iconR, ep);
+                        }
                     }
                 }
             }
@@ -260,12 +268,17 @@ public class FloatingService extends Service {
                         if (mode == 1) {
                             long currentTime = System.currentTimeMillis();
                             if (currentTime - lastTapTime < 300) {
+                                // Double tap
                                 handleDoubleClickTranslate();
                                 lastTapTime = 0;
                             } else {
+                                // Single tap: Toggle apps
                                 lastTapTime = currentTime;
+                                appsVisible = !appsVisible;
+                                invalidate();
                             }
-                        } else if (mode == 2) {
+                        } else if (mode == 2 && appsVisible) {
+                            // Only allow clicking icons if they are visible
                             for (int i = 0; i < 6; i++) {
                                 float angle = (float)(2 * Math.PI / 6 * i) + rotation;
                                 float ix = cx + orbitR * (float)Math.cos(angle);
@@ -302,7 +315,7 @@ public class FloatingService extends Service {
             sendBroadcast(intent);
             
             if (translationOverlay == null) {
-                showTranslationOverlay("Reading screen text...");
+                showTranslationOverlay("Reading screen text... Please wait.");
             }
         }
 
@@ -311,6 +324,10 @@ public class FloatingService extends Service {
             if ("__TRANS__".equals(pkg)) {
                 handleDoubleClickTranslate();
             } else if (pkg != null) {
+                // Hide the ring immediately when an app is tapped
+                appsVisible = false;
+                invalidate();
+
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -345,7 +362,7 @@ public class FloatingService extends Service {
         public void onReceive(Context context, Intent intent) {
             String rawText = intent.getStringExtra("text");
             if (rawText == null || rawText.trim().isEmpty()) {
-                showTranslationOverlay("Could not find any text on screen.");
+                showTranslationOverlay("Error: Accessibility Service could not find text. Is it enabled in Settings?");
                 return;
             }
             
@@ -372,6 +389,9 @@ public class FloatingService extends Service {
             URL url = new URL(urlStr);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
+            
+            // ADD USER AGENT SO GOOGLE DOES NOT BLOCK THE REQUEST
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
             StringBuilder response = new StringBuilder();
@@ -402,7 +422,8 @@ public class FloatingService extends Service {
             setOrientation(VERTICAL);
             setPadding(dp(15), dp(15), dp(15), dp(15));
             bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            bgPaint.setColor(Color.parseColor("#AA808080")); 
+            // SOLID BLACK BACKGROUND
+            bgPaint.setColor(Color.parseColor("#CC000000")); 
         }
         @Override protected void onDraw(Canvas canvas) {
             float rad = dp(12);
@@ -432,7 +453,7 @@ public class FloatingService extends Service {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
                     WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
                     WindowManager.LayoutParams.TYPE_PHONE,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT
         );
         
