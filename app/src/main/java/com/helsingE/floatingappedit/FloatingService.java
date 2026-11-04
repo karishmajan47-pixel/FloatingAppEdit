@@ -17,10 +17,10 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
-import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -118,7 +118,7 @@ public class FloatingService extends Service {
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | 
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, // Helps it stay visible on top
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
         boardParams.gravity = Gravity.TOP | Gravity.START;
         boardParams.x = dp(10);
@@ -144,8 +144,6 @@ public class FloatingService extends Service {
         long downTime;
         boolean moved;
         long lastTapTime = 0;
-        
-        // Start hidden
         boolean appsVisible = false; 
 
         BoardView(Context c) {
@@ -195,7 +193,6 @@ public class FloatingService extends Service {
             canvas.drawCircle(cx, cy, ballR, ballPaint);
             ballPaint.setShader(null);
 
-            // Only draw the ring if apps are toggled visible
             if (appsVisible) {
                 canvas.drawCircle(cx, cy, orbitR, ringPaint);
                 for (int i = 0; i < 6; i++) {
@@ -227,14 +224,23 @@ public class FloatingService extends Service {
 
         @Override public boolean onTouchEvent(MotionEvent e) {
             float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float dx = e.getX() - cx, dy = e.getY() - cy;
+            float dist = (float)Math.hypot(dx, dy);
+
+            // --- TOUCH PASS-THROUGH FIX ---
+            // If the touch is outside the visible circle, let it pass through to the app below!
+            if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                float touchableRadius = appsVisible ? (orbitR + iconR + dp(15)) : (ballR + dp(15));
+                if (dist > touchableRadius) {
+                    return false; // Tell Android: "I don't want this touch, give it to the app behind me"
+                }
+            }
+
             switch (e.getAction()) {
                 case MotionEvent.ACTION_DOWN:
                     startParamX = boardParams.x; startParamY = boardParams.y;
                     downRawX = e.getRawX(); downRawY = e.getRawY();
                     downTime = System.currentTimeMillis(); moved = false;
-                    
-                    float dx = e.getX() - cx, dy = e.getY() - cy;
-                    float dist = (float)Math.hypot(dx, dy);
                     
                     if (dist < ballR + dp(5)) {
                         mode = 1; 
@@ -268,17 +274,14 @@ public class FloatingService extends Service {
                         if (mode == 1) {
                             long currentTime = System.currentTimeMillis();
                             if (currentTime - lastTapTime < 300) {
-                                // Double tap
                                 handleDoubleClickTranslate();
                                 lastTapTime = 0;
                             } else {
-                                // Single tap: Toggle apps
                                 lastTapTime = currentTime;
                                 appsVisible = !appsVisible;
                                 invalidate();
                             }
                         } else if (mode == 2 && appsVisible) {
-                            // Only allow clicking icons if they are visible
                             for (int i = 0; i < 6; i++) {
                                 float angle = (float)(2 * Math.PI / 6 * i) + rotation;
                                 float ix = cx + orbitR * (float)Math.cos(angle);
@@ -324,7 +327,6 @@ public class FloatingService extends Service {
             if ("__TRANS__".equals(pkg)) {
                 handleDoubleClickTranslate();
             } else if (pkg != null) {
-                // Hide the ring immediately when an app is tapped
                 appsVisible = false;
                 invalidate();
 
@@ -362,7 +364,7 @@ public class FloatingService extends Service {
         public void onReceive(Context context, Intent intent) {
             String rawText = intent.getStringExtra("text");
             if (rawText == null || rawText.trim().isEmpty()) {
-                showTranslationOverlay("Error: Accessibility Service could not find text. Is it enabled in Settings?");
+                showTranslationOverlay("Error: Could not read text.\nMake sure Accessibility is ON and active.");
                 return;
             }
             
@@ -389,8 +391,6 @@ public class FloatingService extends Service {
             URL url = new URL(urlStr);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
-            
-            // ADD USER AGENT SO GOOGLE DOES NOT BLOCK THE REQUEST
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
@@ -415,21 +415,19 @@ public class FloatingService extends Service {
         }
     }
 
+    // --- FIXED BACKGROUND USING GRADIENT DRAWABLE ---
     class GlowColumn extends LinearLayout {
-        Paint bgPaint;
         public GlowColumn(Context context) {
             super(context);
             setOrientation(VERTICAL);
             setPadding(dp(15), dp(15), dp(15), dp(15));
-            bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            // SOLID BLACK BACKGROUND
-            bgPaint.setColor(Color.parseColor("#CC000000")); 
-        }
-        @Override protected void onDraw(Canvas canvas) {
-            float rad = dp(12);
-            RectF r = new RectF(dp(4), dp(4), getWidth() - dp(4), getHeight() - dp(4));
-            canvas.drawRoundRect(r, rad, rad, bgPaint);
-            super.onDraw(canvas);
+            
+            // Use a GradientDrawable for a solid background with rounded corners
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.RECTANGLE);
+            shape.setColor(Color.parseColor("#EE000000")); // Solid Black Background
+            shape.setCornerRadius(dp(12));
+            setBackground(shape);
         }
     }
 
