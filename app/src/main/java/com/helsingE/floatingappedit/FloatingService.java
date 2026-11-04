@@ -125,7 +125,7 @@ public class FloatingService extends Service {
         boardParams.x = dp(10);
         boardParams.y = dp(200);
         
-        // THIS TELLS ANDROID NOT TO RESIZE OR HIDE WHEN KEYBOARD OPENS
+        // THIS IS THE MAGIC FIX: Prevents keyboard from hiding the floating ball
         boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
         
         boardView.reloadIcons();
@@ -337,7 +337,7 @@ public class FloatingService extends Service {
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
             if (pkg != null) {
-                // WE DO NOT CALL toggleApps(false) HERE. THE RING STAYS OPEN.
+                // WE KEEP THE RING OPEN SO YOU CAN STILL SEE IT
                 
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (launchIntent != null) {
