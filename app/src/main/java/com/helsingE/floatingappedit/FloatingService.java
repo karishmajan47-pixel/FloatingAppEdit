@@ -112,7 +112,8 @@ public class FloatingService extends Service {
 
     void setupBoard() {
         boardView = new BoardView(this);
-        int size = dp(64); 
+        // START WITH SMALL SIZE (56dp) SO IT DOES NOT BLOCK ANYTHING WHEN CLOSED
+        int size = dp(56); 
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
@@ -169,7 +170,7 @@ public class FloatingService extends Service {
             Set<String> sel = prefs.getStringSet("selected_apps", new java.util.HashSet<String>());
             List<String> pkgList = new ArrayList<>(sel);
             
-            // CHANGED TO 6 APPS
+            // 6 APPS ONLY
             for (int i = 0; i < 6; i++) {
                 if (i < pkgList.size()) {
                     String pkg = pkgList.get(i);
@@ -177,7 +178,6 @@ public class FloatingService extends Service {
                     catch (Exception e) { icons.add(null); packages.add(null); }
                 } else { icons.add(null); packages.add(null); }
             }
-            // REMOVED THE TRANSLATION ICON ADDITION HERE
             invalidate();
         }
 
@@ -185,7 +185,7 @@ public class FloatingService extends Service {
             if (appsVisible == show) return;
             appsVisible = show;
 
-            int smallSize = dp(64);
+            int smallSize = dp(56);
             int largeSize = dp(180);
             int oldSize = boardParams.width;
             int newSize = appsVisible ? largeSize : smallSize;
@@ -220,7 +220,6 @@ public class FloatingService extends Service {
                     float x = cx + orbitR * (float)Math.cos(angle);
                     float y = cy + orbitR * (float)Math.sin(angle);
 
-                    // DRAW ALL 6 APPS (NO SPECIAL TRANSLATION ICON)
                     Drawable d = icons.get(i);
                     if (d != null) {
                         d.setBounds((int)(x - iconR), (int)(y - iconR), (int)(x + iconR), (int)(y + iconR));
@@ -240,8 +239,9 @@ public class FloatingService extends Service {
             float dx = e.getX() - cx, dy = e.getY() - cy;
             float dist = (float)Math.hypot(dx, dy);
 
+            // Touch pass-through: block nothing outside the circle
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
-                float touchableRadius = appsVisible ? (orbitR + iconR + dp(5)) : (ballR + dp(5));
+                float touchableRadius = appsVisible ? (orbitR + iconR + dp(5)) : (ballR + dp(3));
                 if (dist > touchableRadius) {
                     return false; 
                 }
@@ -334,8 +334,6 @@ public class FloatingService extends Service {
 
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
-            
-            // ONLY LAUNCH APPS NOW
             if (pkg != null) {
                 toggleApps(false);
 
@@ -428,7 +426,8 @@ public class FloatingService extends Service {
         public GlowColumn(Context context) {
             super(context);
             setOrientation(VERTICAL);
-            setPadding(dp(6), dp(4), dp(6), dp(4)); 
+            // VERY TIGHT PADDING
+            setPadding(dp(4), dp(2), dp(4), dp(2)); 
             
             GradientDrawable shape = new GradientDrawable();
             shape.setShape(GradientDrawable.RECTANGLE);
@@ -445,9 +444,10 @@ public class FloatingService extends Service {
         for(int i=0; i<5; i++) {
             TextView tv = new TextView(this);
             tv.setTextColor(Color.WHITE);
-            tv.setTextSize(12f);
+            // SMALLER TEXT SIZE FOR TIGHT FIT
+            tv.setTextSize(11f); 
             tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            if(i > 0) tv.setPadding(0, dp(2), 0, 0);
+            if(i > 0) tv.setPadding(0, 1, 0, 0); // MINIMAL PADDING BETWEEN ROWS
             tv.setTag(labels[i]);
             layout.addView(tv);
         }
