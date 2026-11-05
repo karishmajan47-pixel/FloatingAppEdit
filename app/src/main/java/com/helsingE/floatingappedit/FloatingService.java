@@ -137,6 +137,7 @@ public class FloatingService extends Service {
         Paint ballPaint, ringPaint, textPaint;
         Drawable centerIcon;
         List<Drawable> icons = new ArrayList<>();
+        List<String> packages = new ArrayList<>();
         float rotation = 0f;
         float ballR, orbitR, iconR;
         int mode = 0; 
