@@ -112,20 +112,18 @@ public class FloatingService extends Service {
 
     void setupBoard() {
         boardView = new BoardView(this);
+        // START WITH SMALL SIZE (56dp) SO IT DOES NOT BLOCK ANYTHING WHEN CLOSED
         int size = dp(56); 
-        
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | // <--- ADD THIS LINE HERE
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | 
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
-                
         boardParams.gravity = Gravity.TOP | Gravity.START;
         boardParams.x = dp(10);
         boardParams.y = dp(200);
-        
         boardView.reloadIcons();
         
         try {
@@ -134,6 +132,7 @@ public class FloatingService extends Service {
             Toast.makeText(this, "Error: Please allow overlay permission!", Toast.LENGTH_LONG).show();
         }
     }
+
     class BoardView extends View {
         Paint ballPaint, ringPaint, textPaint;
         List<Drawable> icons = new ArrayList<>();
@@ -286,19 +285,11 @@ public class FloatingService extends Service {
                         if (mode == 1) {
                             long currentTime = System.currentTimeMillis();
                             if (currentTime - lastTapTime < 300) {
-                                // DOUBLE TAP: Cancel the single tap and Translate
-                                handler.removeCallbacksAndMessages(null);
                                 handleDoubleClickTranslate();
                                 lastTapTime = 0;
                             } else {
-                                // SINGLE TAP: Wait 300ms before opening the ring
                                 lastTapTime = currentTime;
-                                handler.postDelayed(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        toggleApps(!appsVisible);
-                                    }
-                                }, 300);
+                                toggleApps(!appsVisible);
                             }
                         } else if (mode == 2 && appsVisible) {
                             for (int i = 0; i < 6; i++) {
@@ -322,15 +313,12 @@ public class FloatingService extends Service {
 
         void snapToEdge() {
             int screenW = getResources().getDisplayMetrics().widthPixels;
-            int currentWidth = boardParams.width; // Get the actual window width
-            int centerX = boardParams.x + (currentWidth / 2);
+            int centerX = boardParams.x + getWidth() / 2;
             
             if (centerX < screenW / 2) {
-                // Snap to Left: Exactly half hidden
-                boardParams.x = -(currentWidth / 2); 
+                boardParams.x = -getWidth() / 2; 
             } else {
-                // Snap to Right: Exactly half hidden
-                boardParams.x = screenW - (currentWidth / 2);
+                boardParams.x = screenW - getWidth() / 2;
             }
             wm.updateViewLayout(this, boardParams);
         }
@@ -404,8 +392,7 @@ public class FloatingService extends Service {
         try {
             if (text.length() > 1500) text = text.substring(0, 1500);
 
-            // CHANGED THE SERVER TO clients5.google.com
-            String urlStr = "https://clients5.google.com/translate_a/single?client=gtx&sl=auto&tl=" 
+            String urlStr = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" 
                     + targetLang + "&dt=t&q=" + URLEncoder.encode(text, "UTF-8");
             
             URL url = new URL(urlStr);
@@ -413,12 +400,7 @@ public class FloatingService extends Service {
             conn.setRequestMethod("GET");
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
             
-            // Add a timeout so it doesn't freeze
-            conn.setConnectTimeout(10000); 
-            conn.setReadTimeout(10000);
-
             BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            // ... rest of the method stays the same
             StringBuilder response = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
