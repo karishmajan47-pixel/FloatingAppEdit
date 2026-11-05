@@ -111,22 +111,20 @@ public class FloatingService extends Service {
     }
 
     void setupBoard() {
-        boardView = new BoardView(this); // THIS MUST BE HERE OR IT WILL CRASH
-        int size = dp(56); // THIS MUST BE HERE OR IT WILL CRASH
+        boardView = new BoardView(this);
+        int size = dp(56); 
         
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | // THE FIX FOR DISAPPEARING
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | // <--- ADD THIS LINE HERE
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
                 
         boardParams.gravity = Gravity.TOP | Gravity.START;
         boardParams.x = dp(10);
         boardParams.y = dp(200);
-        
-        boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING; // THE FIX FOR DISAPPEARING
         
         boardView.reloadIcons();
         
