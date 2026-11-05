@@ -38,7 +38,7 @@ public class CalculatorActivity extends Activity {
         grid.setColumnCount(4);
         grid.setRowCount(5);
 
-        // CHANGED THE FIRST BUTTON TO '%'
+        // % REPLACED '('
         String[] buttons = {
                 "%", "C", "DEL", "/",
                 "7", "8", "9", "*",
@@ -56,7 +56,7 @@ public class CalculatorActivity extends Activity {
 
             if (text.equals("=")) {
                 btn.setBackgroundColor(Color.parseColor("#4CAF50")); // Green
-            } else if (text.matches("[+\\-*/%CD]") || text.equals("C") || text.equals("DEL")) {
+            } else if (text.matches("[+\\-*/%]") || text.equals("C") || text.equals("DEL")) {
                 btn.setBackgroundColor(Color.parseColor("#555555")); // Dark Gray
             } else {
                 btn.setBackgroundColor(Color.parseColor("#333333")); // Light Gray
@@ -145,7 +145,6 @@ public class CalculatorActivity extends Activity {
                     break;
             }
             
-            // Clean up the result (remove .0 if it's a whole number)
             if (result == (long) result) {
                 display.setText(String.format("%d", (long) result));
                 currentInput = String.format("%d", (long) result);
