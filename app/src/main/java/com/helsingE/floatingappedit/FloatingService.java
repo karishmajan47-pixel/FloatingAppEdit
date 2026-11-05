@@ -178,14 +178,19 @@ public class FloatingService extends Service {
             Set<String> sel = prefs.getStringSet("selected_apps", new java.util.HashSet<String>());
             List<String> pkgList = new ArrayList<>(sel);
             
-            // 6 APPS ONLY
-            for (int i = 0; i < 6; i++) {
+            // Load your 5 selected apps
+            for (int i = 0; i < 5; i++) {
                 if (i < pkgList.size()) {
                     String pkg = pkgList.get(i);
                     try { icons.add(pm.getApplicationIcon(pkg)); packages.add(pkg); }
                     catch (Exception e) { icons.add(null); packages.add(null); }
                 } else { icons.add(null); packages.add(null); }
             }
+            
+            // ADD THE CUSTOM CALCULATOR AS THE 6TH ICON
+            icons.add(getResources().getDrawable(android.R.drawable.ic_menu_edit)); // Use any icon you want
+            packages.add("__CALCULATOR__");
+            
             invalidate();
         }
 
