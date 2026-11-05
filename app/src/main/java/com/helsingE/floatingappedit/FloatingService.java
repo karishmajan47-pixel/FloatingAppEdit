@@ -106,7 +106,7 @@ public class FloatingService extends Service {
             nm.createNotificationChannel(ch);
         }
         Notification.Builder b = (Build.VERSION.SDK_INT >= 26) ? new Notification.Builder(this, chId) : new Notification.Builder(this);
-        b.setContentTitle("Floating App").setContentText("Running 24/7").setSmallIcon(android.R.drawable.ic_menu_compass).setOngoing(true);
+        b.setContentTitle("HelsingDada").setContentText("Running 24/7").setSmallIcon(android.R.drawable.ic_menu_compass).setOngoing(true);
         startForeground(1, b.build());
     }
 
