@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
         root.setPadding(40, 40, 40, 40);
 
         TextView title = new TextView(this);
-        title.setText("Floating App Settings");
+        title.setText("HelsingDada Settings");
         title.setTextColor(Color.WHITE);
         title.setTextSize(22);
         root.addView(title);
