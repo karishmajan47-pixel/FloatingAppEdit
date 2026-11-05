@@ -135,8 +135,8 @@ public class FloatingService extends Service {
 
     class BoardView extends View {
         Paint ballPaint, ringPaint, textPaint;
+        Drawable centerIcon;
         List<Drawable> icons = new ArrayList<>();
-        List<String> packages = new ArrayList<>();
         float rotation = 0f;
         float ballR, orbitR, iconR;
         int mode = 0; 
@@ -168,6 +168,7 @@ public class FloatingService extends Service {
             ballR = dp(22);
             orbitR = dp(65);
             iconR = dp(18);
+            centerIcon = c.getResources().getDrawable(c.getResources().getIdentifier("float_icon", "drawable", c.getPackageName()));
         }
 
         void reloadIcons() {
@@ -210,14 +211,21 @@ public class FloatingService extends Service {
             super.onDraw(canvas);
             float cx = getWidth() / 2f, cy = getHeight() / 2f;
             
-            float hue = (System.currentTimeMillis() / 15f) % 360f;
-            int c1 = Color.HSVToColor(new float[]{hue, 1f, 1f});
-            int c2 = Color.HSVToColor(new float[]{(hue + 120) % 360, 1f, 1f});
-            int c3 = Color.HSVToColor(new float[]{(hue + 240) % 360, 1f, 1f});
-            RadialGradient rg = new RadialGradient(cx, cy, ballR, new int[]{c1, c2, c3}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
-            ballPaint.setShader(rg);
-            canvas.drawCircle(cx, cy, ballR, ballPaint);
-            ballPaint.setShader(null);
+            // DRAW YOUR CUSTOM IMAGE INSTEAD OF THE RAINBOW BALL
+            if (centerIcon != null) {
+                centerIcon.setBounds((int)(cx - ballR), (int)(cy - ballR), (int)(cx + ballR), (int)(cy + ballR));
+                centerIcon.draw(canvas);
+            } else {
+                // FALLBACK: If the image fails to load, draw the rainbow ball
+                float hue = (System.currentTimeMillis() / 15f) % 360f;
+                int c1 = Color.HSVToColor(new float[]{hue, 1f, 1f});
+                int c2 = Color.HSVToColor(new float[]{(hue + 120) % 360, 1f, 1f});
+                int c3 = Color.HSVToColor(new float[]{(hue + 240) % 360, 1f, 1f});
+                RadialGradient rg = new RadialGradient(cx, cy, ballR, new int[]{c1, c2, c3}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+                ballPaint.setShader(rg);
+                canvas.drawCircle(cx, cy, ballR, ballPaint);
+                ballPaint.setShader(null);
+            }
 
             if (appsVisible) {
                 canvas.drawCircle(cx, cy, orbitR, ringPaint);
