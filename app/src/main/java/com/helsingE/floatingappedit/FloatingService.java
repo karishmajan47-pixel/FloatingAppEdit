@@ -111,19 +111,21 @@ public class FloatingService extends Service {
     }
 
     void setupBoard() {
-        boardView = new BoardView(this);
-        // START WITH SMALL SIZE (56dp) SO IT DOES NOT BLOCK ANYTHING WHEN CLOSED
-        int size = dp(56); 
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | 
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | 
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
+                
         boardParams.gravity = Gravity.TOP | Gravity.START;
         boardParams.x = dp(10);
         boardParams.y = dp(200);
+        
+        // THIS LINE MUST BE OUTSIDE THE BRACKETS, BELOW boardParams.y
+        boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
+        
         boardView.reloadIcons();
         
         try {
