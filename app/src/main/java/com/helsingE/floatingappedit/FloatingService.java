@@ -327,8 +327,10 @@ public class FloatingService extends Service {
             int centerX = boardParams.x + getWidth() / 2;
             
             if (centerX < screenW / 2) {
+                // Snap to Left Edge (Half hidden)
                 boardParams.x = -getWidth() / 2; 
             } else {
+                // Snap to Right Edge (Half hidden)
                 boardParams.x = screenW - getWidth() / 2;
             }
             wm.updateViewLayout(this, boardParams);
