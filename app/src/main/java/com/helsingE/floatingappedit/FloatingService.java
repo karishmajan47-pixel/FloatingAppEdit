@@ -324,14 +324,15 @@ public class FloatingService extends Service {
 
         void snapToEdge() {
             int screenW = getResources().getDisplayMetrics().widthPixels;
-            int centerX = boardParams.x + getWidth() / 2;
+            int currentWidth = boardParams.width; // Get the actual window width
+            int centerX = boardParams.x + (currentWidth / 2);
             
             if (centerX < screenW / 2) {
-                // Snap to Left Edge (Half hidden)
-                boardParams.x = -getWidth() / 2; 
+                // Snap to Left: Exactly half hidden
+                boardParams.x = -(currentWidth / 2); 
             } else {
-                // Snap to Right Edge (Half hidden)
-                boardParams.x = screenW - getWidth() / 2;
+                // Snap to Right: Exactly half hidden
+                boardParams.x = screenW - (currentWidth / 2);
             }
             wm.updateViewLayout(this, boardParams);
         }
