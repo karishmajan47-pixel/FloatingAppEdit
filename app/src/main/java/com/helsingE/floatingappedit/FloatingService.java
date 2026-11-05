@@ -111,6 +111,7 @@ public class FloatingService extends Service {
     }
 
     void setupBoard() {
+        int size = dp(56); // <--- ADD THIS LINE BACK
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
