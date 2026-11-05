@@ -111,12 +111,14 @@ public class FloatingService extends Service {
     }
 
     void setupBoard() {
-        int size = dp(56); // <--- ADD THIS LINE BACK
+        boardView = new BoardView(this); // THIS MUST BE HERE OR IT WILL CRASH
+        int size = dp(56); // THIS MUST BE HERE OR IT WILL CRASH
+        
         boardParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | 
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | 
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | // THE FIX FOR DISAPPEARING
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
                 
@@ -124,8 +126,7 @@ public class FloatingService extends Service {
         boardParams.x = dp(10);
         boardParams.y = dp(200);
         
-        // THIS LINE MUST BE OUTSIDE THE BRACKETS, BELOW boardParams.y
-        boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
+        boardParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING; // THE FIX FOR DISAPPEARING
         
         boardView.reloadIcons();
         
@@ -135,7 +136,6 @@ public class FloatingService extends Service {
             Toast.makeText(this, "Error: Please allow overlay permission!", Toast.LENGTH_LONG).show();
         }
     }
-
     class BoardView extends View {
         Paint ballPaint, ringPaint, textPaint;
         List<Drawable> icons = new ArrayList<>();
