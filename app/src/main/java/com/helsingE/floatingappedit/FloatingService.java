@@ -336,12 +336,13 @@ public class FloatingService extends Service {
 
         void snapToEdge() {
             int screenW = getResources().getDisplayMetrics().widthPixels;
-            int centerX = boardParams.x + getWidth() / 2;
+            int currentWidth = boardParams.width; // USE THE WINDOW WIDTH
+            int centerX = boardParams.x + (currentWidth / 2);
             
             if (centerX < screenW / 2) {
-                boardParams.x = -getWidth() / 2; 
+                boardParams.x = -(currentWidth / 2); 
             } else {
-                boardParams.x = screenW - getWidth() / 2;
+                boardParams.x = screenW - (currentWidth / 2);
             }
             wm.updateViewLayout(this, boardParams);
         }
@@ -357,6 +358,24 @@ public class FloatingService extends Service {
 
         void handleIconTap(int idx) {
             String pkg = packages.get(idx);
+            
+            // 1. CHECK IF IT'S THE CALCULATOR
+            if ("__CALCULATOR__".equals(pkg)) {
+                toggleApps(false);
+                Intent calcIntent = new Intent(FloatingService.this, CalculatorActivity.class);
+                calcIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    ActivityOptions options = ActivityOptions.makeBasic();
+                    // Opens the calculator in a floating window
+                    options.setLaunchBounds(new Rect(boardParams.x, boardParams.y, boardParams.x + dp(300), boardParams.y + dp(450)));
+                    startActivity(calcIntent, options.toBundle());
+                } catch (Exception e) {
+                    startActivity(calcIntent);
+                }
+                return; // Stop here so it doesn't try to open it as a normal app
+            }
+            
+            // 2. OPEN NORMAL APPS
             if (pkg != null) {
                 toggleApps(false);
 
