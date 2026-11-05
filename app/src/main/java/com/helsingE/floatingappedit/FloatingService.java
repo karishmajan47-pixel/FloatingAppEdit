@@ -288,11 +288,19 @@ public class FloatingService extends Service {
                         if (mode == 1) {
                             long currentTime = System.currentTimeMillis();
                             if (currentTime - lastTapTime < 300) {
+                                // DOUBLE TAP: Cancel the single tap and Translate
+                                handler.removeCallbacksAndMessages(null);
                                 handleDoubleClickTranslate();
                                 lastTapTime = 0;
                             } else {
+                                // SINGLE TAP: Wait 300ms before opening the ring
                                 lastTapTime = currentTime;
-                                toggleApps(!appsVisible);
+                                handler.postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        toggleApps(!appsVisible);
+                                    }
+                                }, 300);
                             }
                         } else if (mode == 2 && appsVisible) {
                             for (int i = 0; i < 6; i++) {
