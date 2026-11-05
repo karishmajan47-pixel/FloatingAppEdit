@@ -404,7 +404,8 @@ public class FloatingService extends Service {
         try {
             if (text.length() > 1500) text = text.substring(0, 1500);
 
-            String urlStr = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" 
+            // CHANGED THE SERVER TO clients5.google.com
+            String urlStr = "https://clients5.google.com/translate_a/single?client=gtx&sl=auto&tl=" 
                     + targetLang + "&dt=t&q=" + URLEncoder.encode(text, "UTF-8");
             
             URL url = new URL(urlStr);
@@ -412,7 +413,12 @@ public class FloatingService extends Service {
             conn.setRequestMethod("GET");
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
             
+            // Add a timeout so it doesn't freeze
+            conn.setConnectTimeout(10000); 
+            conn.setReadTimeout(10000);
+
             BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+            // ... rest of the method stays the same
             StringBuilder response = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
