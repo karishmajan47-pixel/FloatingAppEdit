@@ -9,7 +9,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="FloatingAppEdit"
+        android:label="HelsingDada"
         android:icon="@android:drawable/sym_def_app_icon"
         android:theme="@android:style/Theme.DeviceDefault">
         
