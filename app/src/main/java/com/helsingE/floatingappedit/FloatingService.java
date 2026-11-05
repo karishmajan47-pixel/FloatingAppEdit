@@ -146,7 +146,13 @@ public class FloatingService extends Service {
         boolean moved;
         long lastTapTime = 0;
         boolean appsVisible = false; 
-
+         // ADD THIS NEW RUNNABLE HERE
+        Runnable singleTapRunnable = new Runnable() {
+            @Override
+            public void run() {
+                toggleApps(!appsVisible);
+            }
+        };
         BoardView(Context c) {
             super(c);
             ballPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
