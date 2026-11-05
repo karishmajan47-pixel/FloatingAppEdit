@@ -2,11 +2,10 @@ package com.helsingE.floatingappedit;
 
 import android.app.Activity;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -16,6 +15,7 @@ public class CalculatorActivity extends Activity {
     private String currentInput = "";
     private String operator = "";
     private double firstOperand = 0;
+    private boolean isNewInput = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,82 +24,83 @@ public class CalculatorActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#1E1E1E"));
-        root.setPadding(30, 40, 30, 30);
+        root.setPadding(20, 40, 20, 20);
 
         display = new TextView(this);
         display.setTextSize(40);
         display.setTextColor(Color.WHITE);
-        display.setGravity(Gravity.END | Gravity.BOTTOM);
+        display.setGravity(Gravity.END);
         display.setText("0");
-        display.setPadding(0, 0, 20, 40);
-        // Give the display a bit more height so it doesn't get squished
         root.addView(display, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.5f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
         grid.setRowCount(5);
 
+        // CHANGED THE FIRST BUTTON TO '%'
         String[] buttons = {
-                "AC", "DEL", "%", "/",
+                "%", "C", "DEL", "/",
                 "7", "8", "9", "*",
                 "4", "5", "6", "-",
                 "1", "2", "3", "+",
-                "0", ".", "=", "="
+                "0", ".", "=", "=" 
         };
 
-        for (String text : buttons) {
-            // USE TEXTVIEW INSTEAD OF BUTTON TO PREVENT INFINIX THEME BUGS
-            TextView btn = new TextView(this);
+        for (int i = 0; i < buttons.length; i++) {
+            String text = buttons[i];
+            Button btn = new Button(this);
             btn.setText(text);
-            btn.setTextSize(26f);
-            btn.setTextColor(Color.WHITE); // Force white text
-            btn.setGravity(Gravity.CENTER);
-            btn.setTypeface(Typeface.DEFAULT_BOLD);
-            
-            // Create rounded background
-            GradientDrawable shape = new GradientDrawable();
-            shape.setShape(GradientDrawable.RECTANGLE);
-            shape.setCornerRadius(100); // Make it circular
+            btn.setTextSize(24);
+            btn.setTextColor(Color.WHITE);
 
             if (text.equals("=")) {
-                shape.setColor(Color.parseColor("#FF9800")); // Orange
-            } else if (text.matches("[0-9.]")) {
-                shape.setColor(Color.parseColor("#333333")); // Dark Gray
+                btn.setBackgroundColor(Color.parseColor("#4CAF50")); // Green
+            } else if (text.matches("[+\\-*/%CD]") || text.equals("C") || text.equals("DEL")) {
+                btn.setBackgroundColor(Color.parseColor("#555555")); // Dark Gray
             } else {
-                shape.setColor(Color.parseColor("#555555")); // Light Gray for operators
+                btn.setBackgroundColor(Color.parseColor("#333333")); // Light Gray
             }
-            btn.setBackground(shape);
 
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
             params.width = 0;
             params.height = 0;
-            params.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-            params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-            params.setMargins(12, 12, 12, 12); // Add spacing between buttons
-            btn.setLayoutParams(params);
 
+            if (i == 18) { // Make the '=' button span 2 columns
+                params.rowSpec = GridLayout.spec(4, 1f);
+                params.columnSpec = GridLayout.spec(2, 2, 1f); 
+                grid.addView(btn, params);
+                break; // Skip the extra "=" in the array
+            } else {
+                params.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+                params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+                params.setMargins(8, 8, 8, 8);
+                btn.setLayoutParams(params);
+                grid.addView(btn);
+            }
+
+            final String btnText = text;
             btn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    handleButton(text);
+                    handleButton(btnText);
                 }
             });
-            grid.addView(btn);
         }
 
         root.addView(grid, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 4f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f));
 
         setContentView(root);
     }
 
     private void handleButton(String text) {
-        if (text.equals("AC")) {
+        if (text.equals("C")) {
             currentInput = "";
             operator = "";
             firstOperand = 0;
             display.setText("0");
+            isNewInput = true;
         } else if (text.equals("DEL")) {
             if (currentInput.length() > 0) {
                 currentInput = currentInput.substring(0, currentInput.length() - 1);
@@ -107,14 +108,25 @@ public class CalculatorActivity extends Activity {
             }
         } else if (text.equals("=")) {
             calculateResult();
-        } else if (text.matches("[+\\-*/%]")) {
+        } else if (text.equals("%")) {
+            if (!currentInput.isEmpty()) {
+                double val = Double.parseDouble(currentInput) / 100.0;
+                currentInput = String.valueOf(val);
+                display.setText(currentInput);
+            }
+        } else if (text.matches("[+\\-*/]")) {
             if (!currentInput.isEmpty()) {
                 firstOperand = Double.parseDouble(currentInput);
                 operator = text;
-                currentInput = "";
+                isNewInput = true;
             }
         } else {
-            currentInput += text;
+            if (isNewInput) {
+                currentInput = text;
+                isNewInput = false;
+            } else {
+                currentInput += text;
+            }
             display.setText(currentInput);
         }
     }
@@ -131,16 +143,18 @@ public class CalculatorActivity extends Activity {
                     if (secondOperand != 0) result = firstOperand / secondOperand; 
                     else result = 0;
                     break;
-                case "%": result = firstOperand % secondOperand; break;
             }
-            // Remove the .0 if it's a whole number
+            
+            // Clean up the result (remove .0 if it's a whole number)
             if (result == (long) result) {
                 display.setText(String.format("%d", (long) result));
+                currentInput = String.format("%d", (long) result);
             } else {
                 display.setText(String.valueOf(result));
+                currentInput = String.valueOf(result);
             }
-            currentInput = String.valueOf(result);
             operator = "";
+            isNewInput = true;
         }
     }
 }
