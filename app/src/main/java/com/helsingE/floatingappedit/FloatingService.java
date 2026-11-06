@@ -662,66 +662,145 @@ public class FloatingService extends Service {
             } else {
                 params = new GridLayout.LayoutParams(
                         GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                        GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                );
-                params.setMargins(dp(2), dp(2), dp(2), dp(2));
-                btn.setLayoutParams(params);
-                grid.addView(btn);
-            }
+  void showCalculator() {
+        if (calculatorOverlay != null) return;
 
-            btn.setOnClickListener(v -> {
-                String t = btn.getText().toString();
-                if (t.equals("C")) {
-                    currentInput[0] = ""; operator[0] = ""; firstOperand[0] = 0;
-                    display.setText("0"); isNewInput[0] = true;
-                } else if (t.equals("DEL")) {
-                    if (currentInput[0].length() > 0) {
-                        currentInput[0] = currentInput[0].substring(0, currentInput[0].length() - 1);
-                        display.setText(currentInput[0].isEmpty() ? "0" : currentInput[0]);
-                    }
-                } else if (t.equals("=")) {
-                    if (!currentInput[0].isEmpty() && !operator[0].isEmpty()) {
-                        double second = Double.parseDouble(currentInput[0]);
-                        double res = 0;
-                        switch (operator[0]) {
-                            case "+": res = firstOperand[0] + second; break;
-                            case "-": res = firstOperand[0] - second; break;
-                            case "*": res = firstOperand[0] * second; break;
-                            case "/": res = second != 0 ? firstOperand[0] / second : 0; break;
-                        }
-                        if (res == (long) res) {
-                            display.setText(String.format("%d", (long) res));
-                            currentInput[0] = String.format("%d", (long) res);
-                        } else {
-                            display.setText(String.valueOf(res));
-                            currentInput[0] = String.valueOf(res);
-                        }
-                        operator[0] = ""; isNewInput[0] = true;
-                    }
-                } else if (t.equals("%")) {
-                    if (!currentInput[0].isEmpty()) {
-                        double val = Double.parseDouble(currentInput[0]) / 100.0;
-                        currentInput[0] = String.valueOf(val); display.setText(currentInput[0]);
-                    }
-                } else if (t.matches("[+\\-*/]")) {
-                    if (!currentInput[0].isEmpty()) {
-                        firstOperand[0] = Double.parseDouble(currentInput[0]);
-                        operator[0] = t; isNewInput[0] = true;
-                    }
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#222222"));
+        root.setPadding(dp(10), dp(10), dp(10), dp(10));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        
+        TextView title = new TextView(this);
+        title.setText("Calculator");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(16f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        header.addView(title, titleParams);
+
+        TextView closeBtn = new TextView(this);
+        closeBtn.setText("X");
+        closeBtn.setTextColor(Color.RED);
+        closeBtn.setTextSize(18f);
+        closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        closeBtn.setPadding(dp(10), 0, dp(10), 0);
+        closeBtn.setOnClickListener(v -> {
+            try { wm.removeView(calculatorOverlay); } catch (Exception e) {}
+            calculatorOverlay = null;
+        });
+        header.addView(closeBtn);
+        root.addView(header);
+
+        TextView display = new TextView(this);
+        display.setTextSize(30f);
+        display.setTextColor(Color.WHITE);
+        display.setGravity(Gravity.END);
+        display.setText("0");
+        display.setPadding(0, dp(10), 0, dp(10));
+        root.addView(display);
+
+        final String[] currentInput = {""};
+        final String[] operator = {""};
+        final double[] firstOperand = {0};
+        final boolean[] isNewInput = {true};
+
+        // Define rows of buttons
+        String[][] rows = {
+                {"%", "C", "DEL", "/"},
+                {"7", "8", "9", "*"},
+                {"4", "5", "6", "-"},
+                {"1", "2", "3", "+"},
+                {"0", ".", "="}
+        };
+
+        for (int r = 0; r < rows.length; r++) {
+            LinearLayout rowLayout = new LinearLayout(this);
+            rowLayout.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+            rowLayout.setLayoutParams(rowParams);
+
+            for (int c = 0; c < rows[r].length; c++) {
+                String text = rows[r][c];
+                Button btn = new Button(this);
+                btn.setText(text);
+                btn.setTextSize(16f);
+                btn.setTextColor(Color.WHITE);
+                btn.setPadding(0, 0, 0, 0);
+
+                if (text.equals("=")) {
+                    btn.setBackgroundColor(Color.parseColor("#4CAF50")); // Green
+                } else if (text.matches("[+\\-*/%]") || text.equals("C") || text.equals("DEL")) {
+                    btn.setBackgroundColor(Color.parseColor("#555555")); // Dark Gray
                 } else {
-                    if (isNewInput[0]) { currentInput[0] = t; isNewInput[0] = false; }
-                    else { currentInput[0] += t; }
-                    display.setText(currentInput[0]);
+                    btn.setBackgroundColor(Color.parseColor("#333333")); // Light Gray
                 }
-            });
+
+                LinearLayout.LayoutParams btnParams;
+                if (text.equals("=") && r == 4) {
+                    btnParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 2f);
+                } else {
+                    btnParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                }
+                btnParams.setMargins(dp(2), dp(2), dp(2), dp(2));
+                btn.setLayoutParams(btnParams);
+
+                btn.setOnClickListener(v -> {
+                    String t = btn.getText().toString();
+                    if (t.equals("C")) {
+                        currentInput[0] = ""; operator[0] = ""; firstOperand[0] = 0;
+                        display.setText("0"); isNewInput[0] = true;
+                    } else if (t.equals("DEL")) {
+                        if (currentInput[0].length() > 0) {
+                            currentInput[0] = currentInput[0].substring(0, currentInput[0].length() - 1);
+                            display.setText(currentInput[0].isEmpty() ? "0" : currentInput[0]);
+                        }
+                    } else if (t.equals("=")) {
+                        if (!currentInput[0].isEmpty() && !operator[0].isEmpty()) {
+                            double second = Double.parseDouble(currentInput[0]);
+                            double res = 0;
+                            switch (operator[0]) {
+                                case "+": res = firstOperand[0] + second; break;
+                                case "-": res = firstOperand[0] - second; break;
+                                case "*": res = firstOperand[0] * second; break;
+                                case "/": res = second != 0 ? firstOperand[0] / second : 0; break;
+                            }
+                            if (res == (long) res) {
+                                display.setText(String.format("%d", (long) res));
+                                currentInput[0] = String.format("%d", (long) res);
+                            } else {
+                                display.setText(String.valueOf(res));
+                                currentInput[0] = String.valueOf(res);
+                            }
+                            operator[0] = ""; isNewInput[0] = true;
+                        }
+                    } else if (t.equals("%")) {
+                        if (!currentInput[0].isEmpty()) {
+                            double val = Double.parseDouble(currentInput[0]) / 100.0;
+                            currentInput[0] = String.valueOf(val); display.setText(currentInput[0]);
+                        }
+                    } else if (t.matches("[+\\-*/]")) {
+                        if (!currentInput[0].isEmpty()) {
+                            firstOperand[0] = Double.parseDouble(currentInput[0]);
+                            operator[0] = t; isNewInput[0] = true;
+                        }
+                    } else {
+                        if (isNewInput[0]) { currentInput[0] = t; isNewInput[0] = false; }
+                        else { currentInput[0] += t; }
+                        display.setText(currentInput[0]);
+                    }
+                });
+
+                rowLayout.addView(btn);
+            }
+            root.addView(rowLayout);
         }
 
-        LinearLayout.LayoutParams gridParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
-        root.addView(grid, gridParams);
-
         calcParams = new WindowManager.LayoutParams(
-                dp(220), dp(300), 
+                dp(240), dp(320), 
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
                     WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
                     WindowManager.LayoutParams.TYPE_PHONE,
