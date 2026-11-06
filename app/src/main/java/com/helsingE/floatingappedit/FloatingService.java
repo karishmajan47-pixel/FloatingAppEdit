@@ -662,7 +662,8 @@ public class FloatingService extends Service {
             } else {
                 params = new GridLayout.LayoutParams(
                         GridLayout.spec(GridLayout.UNDEFINED, 1f),
-  void showCalculator() {
+                    }
+       void showCalculator() {
         if (calculatorOverlay != null) return;
 
         LinearLayout root = new LinearLayout(this);
