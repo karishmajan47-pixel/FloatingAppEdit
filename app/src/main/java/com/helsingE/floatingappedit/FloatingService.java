@@ -584,7 +584,6 @@ public class FloatingService extends Service {
         root.setBackgroundColor(Color.parseColor("#222222"));
         root.setPadding(dp(10), dp(10), dp(10), dp(10));
 
-        LinearLayout header = new LinearLayout(this);
         final LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         
