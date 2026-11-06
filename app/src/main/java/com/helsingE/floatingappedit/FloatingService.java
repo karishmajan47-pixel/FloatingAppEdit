@@ -576,94 +576,7 @@ public class FloatingService extends Service {
             translationOverlay = null;
         }
     }
-    void showCalculator() {
-        if (calculatorOverlay != null) return;
-
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#222222"));
-        root.setPadding(dp(10), dp(10), dp(10), dp(10));
-
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        
-        TextView title = new TextView(this);
-        title.setText("Calculator");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(16f);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        header.addView(title, titleParams);
-
-        TextView closeBtn = new TextView(this);
-        closeBtn.setText("X");
-        closeBtn.setTextColor(Color.RED);
-        closeBtn.setTextSize(18f);
-        closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        closeBtn.setPadding(dp(10), 0, dp(10), 0);
-        closeBtn.setOnClickListener(v -> {
-            try { wm.removeView(calculatorOverlay); } catch (Exception e) {}
-            calculatorOverlay = null;
-        });
-        header.addView(closeBtn);
-        
-        root.addView(header);
-
-        TextView display = new TextView(this);
-        display.setTextSize(30f);
-        display.setTextColor(Color.WHITE);
-        display.setGravity(Gravity.END);
-        display.setText("0");
-        display.setPadding(0, dp(10), 0, dp(10));
-        root.addView(display);
-
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        grid.setRowCount(5);
-
-        String[] buttons = {
-                "%", "C", "DEL", "/",
-                "7", "8", "9", "*",
-                "4", "5", "6", "-",
-                "1", "2", "3", "+",
-                "0", ".", "=", "=" 
-        };
-
-        final String[] currentInput = {""};
-        final String[] operator = {""};
-        final double[] firstOperand = {0};
-        final boolean[] isNewInput = {true};
-
-        for (int i = 0; i < buttons.length; i++) {
-            String text = buttons[i];
-            Button btn = new Button(this);
-            btn.setText(text);
-            btn.setTextSize(16f);
-            btn.setTextColor(Color.WHITE);
-            btn.setPadding(0, 0, 0, 0);
-
-            if (text.equals("=")) {
-                btn.setBackgroundColor(Color.parseColor("#4CAF50")); 
-            } else if (text.matches("[+\\-*/%]") || text.equals("C") || text.equals("DEL")) {
-                btn.setBackgroundColor(Color.parseColor("#555555")); 
-            } else {
-                btn.setBackgroundColor(Color.parseColor("#333333")); 
-            }
-
-            GridLayout.LayoutParams params;
-            if (i == 18) { 
-                params = new GridLayout.LayoutParams(
-                        GridLayout.spec(4, 1f),
-                        GridLayout.spec(2, 2, 1f)
-                );
-                grid.addView(btn, params);
-                break;
-            } else {
-                params = new GridLayout.LayoutParams(
-                        GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                    }
-       void showCalculator() {
+            void showCalculator() {
         if (calculatorOverlay != null) return;
 
         LinearLayout root = new LinearLayout(this);
@@ -708,7 +621,6 @@ public class FloatingService extends Service {
         final double[] firstOperand = {0};
         final boolean[] isNewInput = {true};
 
-        // Define rows of buttons
         String[][] rows = {
                 {"%", "C", "DEL", "/"},
                 {"7", "8", "9", "*"},
@@ -733,11 +645,11 @@ public class FloatingService extends Service {
                 btn.setPadding(0, 0, 0, 0);
 
                 if (text.equals("=")) {
-                    btn.setBackgroundColor(Color.parseColor("#4CAF50")); // Green
+                    btn.setBackgroundColor(Color.parseColor("#4CAF50")); 
                 } else if (text.matches("[+\\-*/%]") || text.equals("C") || text.equals("DEL")) {
-                    btn.setBackgroundColor(Color.parseColor("#555555")); // Dark Gray
+                    btn.setBackgroundColor(Color.parseColor("#555555")); 
                 } else {
-                    btn.setBackgroundColor(Color.parseColor("#333333")); // Light Gray
+                    btn.setBackgroundColor(Color.parseColor("#333333")); 
                 }
 
                 LinearLayout.LayoutParams btnParams;
@@ -816,7 +728,7 @@ public class FloatingService extends Service {
         } catch (Exception e) {
             Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
         }
-    }
+            }
 
     Runnable tick = new Runnable() {
         @Override public void run() {
