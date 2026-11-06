@@ -835,11 +835,9 @@ public class FloatingService extends Service {
         } catch (Exception e) {
             Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
         }
-    } // <--- This closes showCalculator()
+            } // This closes the try-catch
 
-    // (The tick Runnable is up here)
-
-} // <--- THIS IS THE FINAL BRACE. IF IT IS MISSING, THE BUILD FAILS.
+    } // This closes the showCalculator() method
 
     Runnable tick = new Runnable() {
         @Override public void run() {
@@ -857,5 +855,4 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
-   }
-}
+} // <--- THIS IS THE ONLY FINAL BRACE YOU NEED
