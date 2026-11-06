@@ -29,8 +29,6 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.GridLayout;
-import android.widget.Button;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -64,10 +62,10 @@ public class FloatingService extends Service {
     WindowManager.LayoutParams timeParams;
 
     ScrollView translationOverlay;
-    View calculatorOverlay;
-    WindowManager.LayoutParams calcParams;
     WindowManager.LayoutParams translationParams;
     TextView translationText;
+    View calculatorOverlay;
+    WindowManager.LayoutParams calcParams;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -366,8 +364,10 @@ public class FloatingService extends Service {
             // 1. CHECK IF IT'S THE CALCULATOR
             if ("__CALCULATOR__".equals(pkg)) {
                 toggleApps(false);
-                showCalculator();
-                return;
+                Intent calcIntent = new Intent(FloatingService.this, CalculatorActivity.class);
+                calcIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(calcIntent); // Just open it normally
+                return; 
             }
             
             // 2. OPEN NORMAL APPS
@@ -401,6 +401,7 @@ public class FloatingService extends Service {
                 }
             }
         }
+    }
 
     private BroadcastReceiver textReceiver = new BroadcastReceiver() {
         @Override
@@ -575,103 +576,6 @@ public class FloatingService extends Service {
             translationOverlay = null;
         }
     }
-
-        // --- BUILT-IN FLOATING CALCULATOR ---
-    void showCalculator() {
-        if (calculatorOverlay != null) return;
-
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#222222"));
-        root.setPadding(dp(15), dp(15), dp(15), dp(15));
-
-        // Header with Close button
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        
-        TextView title = new TextView(this);
-        title.setText("Calculator");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(20f);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        header.addView(title, titleParams);
-
-        TextView closeBtn = new TextView(this);
-        closeBtn.setText("X");
-        closeBtn.setTextColor(Color.RED);
-        closeBtn.setTextSize(20f);
-        closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        closeBtn.setPadding(dp(10), 0, dp(10), 0);
-        closeBtn.setOnClickListener(v -> {
-            try { wm.removeView(calculatorOverlay); } catch (Exception e) {}
-            calculatorOverlay = null;
-        });
-        header.addView(closeBtn);
-        
-        root.addView(header);
-
-        // Display
-        TextView display = new TextView(this);
-        display.setTextSize(36f);
-        display.setTextColor(Color.WHITE);
-        display.setGravity(Gravity.END);
-        display.setText("0");
-        root.addView(display);
-
-        // Grid
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        grid.setRowCount(5);
-
-        String[] buttons = {
-                "%", "C", "DEL", "/",
-                "7", "8", "9", "*",
-                "4", "5", "6", "-",
-                "1", "2", "3", "+",
-                "0", ".", "=", "=" 
-        };
-
-        final String[] currentInput = {""};
-        final String[] operator = {""};
-        final double[] firstOperand = {0};
-        final boolean[] isNewInput = {true};
-
-        for (int i = 0; i < buttons.length; i++) {
-            String text = buttons[i];
-            Button btn = new Button(this);
-            btn.setText(text);
-            btn.setTextSize(20f);
-            btn.setTextColor(Color.WHITE);
-
-            if (text.equals("=")) {
-                btn.setBackgroundColor(Color.parseColor("#4CAF50")); 
-            } else if (text.matches("[+\\-*/%]") || text.equals("C") || text.equals("DEL")) {
-                btn.setBackgroundColor(Color.parseColor("#555555")); 
-            } else {
-                btn.setBackgroundColor(Color.parseColor("#333333")); 
-            }
-
-            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = 0;
-            params.height = 0;
-
-            if (i == 18) { 
-                params.rowSpec = GridLayout.spec(4, 1f);
-                params.columnSpec = GridLayout.spec(2, 2, 1f); 
-                grid.addView(btn, params);
-                break;
-            } else {
-                params.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-                params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
-                params.setMargins(dp(2), dp(2), dp(2), dp(2));
-                btn.setLayoutParams(params);
-                grid.addView(btn);
-            }
-
-            btn.setOnClickListener(v -> {
-                String t = btn.getText().toString();
     void showCalculator() {
         if (calculatorOverlay != null) return;
 
@@ -749,13 +653,12 @@ public class FloatingService extends Service {
 
             GridLayout.LayoutParams params;
             if (i == 18) { 
-                // Make '=' span 2 columns
                 params = new GridLayout.LayoutParams(
                         GridLayout.spec(4, 1f),
                         GridLayout.spec(2, 2, 1f)
                 );
                 grid.addView(btn, params);
-                break; // Break out of loop since we handled the last button
+                break;
             } else {
                 params = new GridLayout.LayoutParams(
                         GridLayout.spec(GridLayout.UNDEFINED, 1f),
@@ -813,12 +716,10 @@ public class FloatingService extends Service {
             });
         }
 
-        // Force the GridLayout to fill the remaining space
         LinearLayout.LayoutParams gridParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
         root.addView(grid, gridParams);
 
-        // MAKE THE WINDOW SMALLER (220x300 dp)
         calcParams = new WindowManager.LayoutParams(
                 dp(220), dp(300), 
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
@@ -835,9 +736,7 @@ public class FloatingService extends Service {
         } catch (Exception e) {
             Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
         }
-            } // This closes the try-catch
-
-    } // This closes the showCalculator() method
+    }
 
     Runnable tick = new Runnable() {
         @Override public void run() {
@@ -855,4 +754,4 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
-} // <--- THIS IS THE ONLY FINAL BRACE YOU NEED
+}
