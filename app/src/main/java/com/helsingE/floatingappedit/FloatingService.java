@@ -366,9 +366,7 @@ public class FloatingService extends Service {
             // 1. CHECK IF IT'S THE CALCULATOR
             if ("__CALCULATOR__".equals(pkg)) {
                 toggleApps(false);
-                Intent calcIntent = new Intent(FloatingService.this, CalculatorActivity.class);
-                calcIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(calcIntent); // Just open it normally
+                showCalculator(); // <--- CHANGE THIS LINE
                 return; 
             }
             
