@@ -35,9 +35,5 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
-        <activity 
-            android:name=".CalculatorActivity"
-            android:theme="@android:style/Theme.DeviceDefault.Dialog" 
-            android:exported="false" />
     </application>
 </manifest>
