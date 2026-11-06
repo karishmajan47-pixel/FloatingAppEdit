@@ -29,6 +29,8 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.GridLayout;
+import android.widget.Button;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -62,6 +64,8 @@ public class FloatingService extends Service {
     WindowManager.LayoutParams timeParams;
 
     ScrollView translationOverlay;
+    View calculatorOverlay;
+    WindowManager.LayoutParams calcParams;
     WindowManager.LayoutParams translationParams;
     TextView translationText;
 
@@ -362,9 +366,7 @@ public class FloatingService extends Service {
             // 1. CHECK IF IT'S THE CALCULATOR
             if ("__CALCULATOR__".equals(pkg)) {
                 toggleApps(false);
-                Intent calcIntent = new Intent(FloatingService.this, CalculatorActivity.class);
-                calcIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(calcIntent); // Opens as a centered Dialog
+                showCalculator();
                 return;
             }
             
@@ -572,6 +574,167 @@ public class FloatingService extends Service {
         if (translationOverlay != null) {
             try { wm.removeView(translationOverlay); } catch (Exception ignored) {}
             translationOverlay = null;
+        }
+    }
+
+        // --- BUILT-IN FLOATING CALCULATOR ---
+    void showCalculator() {
+        if (calculatorOverlay != null) return;
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#222222"));
+        root.setPadding(dp(15), dp(15), dp(15), dp(15));
+
+        // Header with Close button
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        
+        TextView title = new TextView(this);
+        title.setText("Calculator");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(20f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        header.addView(title, titleParams);
+
+        TextView closeBtn = new TextView(this);
+        closeBtn.setText("X");
+        closeBtn.setTextColor(Color.RED);
+        closeBtn.setTextSize(20f);
+        closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        closeBtn.setPadding(dp(10), 0, dp(10), 0);
+        closeBtn.setOnClickListener(v -> {
+            try { wm.removeView(calculatorOverlay); } catch (Exception e) {}
+            calculatorOverlay = null;
+        });
+        header.addView(closeBtn);
+        
+        root.addView(header);
+
+        // Display
+        TextView display = new TextView(this);
+        display.setTextSize(36f);
+        display.setTextColor(Color.WHITE);
+        display.setGravity(Gravity.END);
+        display.setText("0");
+        root.addView(display);
+
+        // Grid
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(4);
+        grid.setRowCount(5);
+
+        String[] buttons = {
+                "%", "C", "DEL", "/",
+                "7", "8", "9", "*",
+                "4", "5", "6", "-",
+                "1", "2", "3", "+",
+                "0", ".", "=", "=" 
+        };
+
+        final String[] currentInput = {""};
+        final String[] operator = {""};
+        final double[] firstOperand = {0};
+        final boolean[] isNewInput = {true};
+
+        for (int i = 0; i < buttons.length; i++) {
+            String text = buttons[i];
+            Button btn = new Button(this);
+            btn.setText(text);
+            btn.setTextSize(20f);
+            btn.setTextColor(Color.WHITE);
+
+            if (text.equals("=")) {
+                btn.setBackgroundColor(Color.parseColor("#4CAF50")); 
+            } else if (text.matches("[+\\-*/%]") || text.equals("C") || text.equals("DEL")) {
+                btn.setBackgroundColor(Color.parseColor("#555555")); 
+            } else {
+                btn.setBackgroundColor(Color.parseColor("#333333")); 
+            }
+
+            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+            params.width = 0;
+            params.height = 0;
+
+            if (i == 18) { 
+                params.rowSpec = GridLayout.spec(4, 1f);
+                params.columnSpec = GridLayout.spec(2, 2, 1f); 
+                grid.addView(btn, params);
+                break;
+            } else {
+                params.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+                params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+                params.setMargins(dp(2), dp(2), dp(2), dp(2));
+                btn.setLayoutParams(params);
+                grid.addView(btn);
+            }
+
+            btn.setOnClickListener(v -> {
+                String t = btn.getText().toString();
+                if (t.equals("C")) {
+                    currentInput[0] = ""; operator[0] = ""; firstOperand[0] = 0;
+                    display.setText("0"); isNewInput[0] = true;
+                } else if (t.equals("DEL")) {
+                    if (currentInput[0].length() > 0) {
+                        currentInput[0] = currentInput[0].substring(0, currentInput[0].length() - 1);
+                        display.setText(currentInput[0].isEmpty() ? "0" : currentInput[0]);
+                    }
+                } else if (t.equals("=")) {
+                    if (!currentInput[0].isEmpty() && !operator[0].isEmpty()) {
+                        double second = Double.parseDouble(currentInput[0]);
+                        double res = 0;
+                        switch (operator[0]) {
+                            case "+": res = firstOperand[0] + second; break;
+                            case "-": res = firstOperand[0] - second; break;
+                            case "*": res = firstOperand[0] * second; break;
+                            case "/": res = second != 0 ? firstOperand[0] / second : 0; break;
+                        }
+                        if (res == (long) res) {
+                            display.setText(String.format("%d", (long) res));
+                            currentInput[0] = String.format("%d", (long) res);
+                        } else {
+                            display.setText(String.valueOf(res));
+                            currentInput[0] = String.valueOf(res);
+                        }
+                        operator[0] = ""; isNewInput[0] = true;
+                    }
+                } else if (t.equals("%")) {
+                    if (!currentInput[0].isEmpty()) {
+                        double val = Double.parseDouble(currentInput[0]) / 100.0;
+                        currentInput[0] = String.valueOf(val); display.setText(currentInput[0]);
+                    }
+                } else if (t.matches("[+\\-*/]")) {
+                    if (!currentInput[0].isEmpty()) {
+                        firstOperand[0] = Double.parseDouble(currentInput[0]);
+                        operator[0] = t; isNewInput[0] = true;
+                    }
+                } else {
+                    if (isNewInput[0]) { currentInput[0] = t; isNewInput[0] = false; }
+                    else { currentInput[0] += t; }
+                    display.setText(currentInput[0]);
+                }
+            });
+        }
+
+        root.addView(grid);
+
+        calcParams = new WindowManager.LayoutParams(
+                dp(300), dp(400),
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? 
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : 
+                    WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT
+        );
+        calcParams.gravity = Gravity.CENTER;
+
+        calculatorOverlay = root;
+        try {
+            wm.addView(calculatorOverlay, calcParams);
+        } catch (Exception e) {
+            Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
         }
     }
 
