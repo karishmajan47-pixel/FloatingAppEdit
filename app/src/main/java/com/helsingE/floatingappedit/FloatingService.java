@@ -585,6 +585,7 @@ public class FloatingService extends Service {
         root.setPadding(dp(10), dp(10), dp(10), dp(10));
 
         LinearLayout header = new LinearLayout(this);
+        final LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         
         TextView title = new TextView(this);
@@ -606,6 +607,28 @@ public class FloatingService extends Service {
             calculatorOverlay = null;
         });
         header.addView(closeBtn);
+        // MAKE THE CALCULATOR DRAGGABLE
+        header.setOnTouchListener(new View.OnTouchListener() {
+            float downX, downY;
+            int originalX, originalY;
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getRawX();
+                        downY = event.getRawY();
+                        originalX = calcParams.x;
+                        originalY = calcParams.y;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        calcParams.x = originalX + (int) (event.getRawX() - downX);
+                        calcParams.y = originalY + (int) (event.getRawY() - downY);
+                        wm.updateViewLayout(calculatorOverlay, calcParams);
+                        return true;
+                }
+                return false;
+            }
+        });
         root.addView(header);
 
         TextView display = new TextView(this);
@@ -721,7 +744,9 @@ public class FloatingService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT
         );
-        calcParams.gravity = Gravity.CENTER;
+        calcParams.gravity = Gravity.TOP | Gravity.START;
+        calcParams.x = dp(50); // Starting position X
+        calcParams.y = dp(200); // Starting position Y
 
         calculatorOverlay = root;
         try {
