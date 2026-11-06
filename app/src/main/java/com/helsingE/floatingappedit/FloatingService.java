@@ -31,8 +31,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
-import android.widget.Button;
 import android.widget.GridLayout;
+import android.widget.Button;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -366,8 +366,8 @@ public class FloatingService extends Service {
             // 1. CHECK IF IT'S THE CALCULATOR
             if ("__CALCULATOR__".equals(pkg)) {
                 toggleApps(false);
-                showCalculator(); // <--- CHANGE THIS LINE
-                return; 
+                showCalculator();
+                return;
             }
             
             // 2. OPEN NORMAL APPS
@@ -576,7 +576,7 @@ public class FloatingService extends Service {
             translationOverlay = null;
         }
     }
-            void showCalculator() {
+    void showCalculator() {
         if (calculatorOverlay != null) return;
 
         LinearLayout root = new LinearLayout(this);
@@ -621,6 +621,7 @@ public class FloatingService extends Service {
         final double[] firstOperand = {0};
         final boolean[] isNewInput = {true};
 
+        // Define rows of buttons
         String[][] rows = {
                 {"%", "C", "DEL", "/"},
                 {"7", "8", "9", "*"},
@@ -645,11 +646,11 @@ public class FloatingService extends Service {
                 btn.setPadding(0, 0, 0, 0);
 
                 if (text.equals("=")) {
-                    btn.setBackgroundColor(Color.parseColor("#4CAF50")); 
+                    btn.setBackgroundColor(Color.parseColor("#4CAF50")); // Green
                 } else if (text.matches("[+\\-*/%]") || text.equals("C") || text.equals("DEL")) {
-                    btn.setBackgroundColor(Color.parseColor("#555555")); 
+                    btn.setBackgroundColor(Color.parseColor("#555555")); // Dark Gray
                 } else {
-                    btn.setBackgroundColor(Color.parseColor("#333333")); 
+                    btn.setBackgroundColor(Color.parseColor("#333333")); // Light Gray
                 }
 
                 LinearLayout.LayoutParams btnParams;
@@ -728,7 +729,7 @@ public class FloatingService extends Service {
         } catch (Exception e) {
             Toast.makeText(this, "Need overlay permission", Toast.LENGTH_SHORT).show();
         }
-            }
+    }
 
     Runnable tick = new Runnable() {
         @Override public void run() {
