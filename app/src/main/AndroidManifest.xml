@@ -37,7 +37,7 @@
         </service>
         <activity 
             android:name=".CalculatorActivity"
-            android:theme="@android:style/Theme.DeviceDefault.Dark.Dialog" 
+            android:theme="@android:style/Theme.DeviceDefault.Dialog" 
             android:exported="false" />
     </application>
 </manifest>
