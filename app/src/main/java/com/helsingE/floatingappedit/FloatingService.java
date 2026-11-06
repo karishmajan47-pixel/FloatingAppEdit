@@ -425,11 +425,12 @@ public class FloatingService extends Service {
         }
     };
 
-    String translateText(String text, String targetLang) {
+        String translateText(String text, String targetLang) {
         try {
             if (text.length() > 1500) text = text.substring(0, 1500);
 
-            String urlStr = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" 
+            // CHANGED TO CLIENTS5 GOOGLE SERVER
+            String urlStr = "https://clients5.google.com/translate_a/single?client=gtx&sl=auto&tl=" 
                     + targetLang + "&dt=t&q=" + URLEncoder.encode(text, "UTF-8");
             
             URL url = new URL(urlStr);
@@ -437,6 +438,10 @@ public class FloatingService extends Service {
             conn.setRequestMethod("GET");
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
             
+            // ADDED TIMEOUTS SO IT DOESN'T FREEZE
+            conn.setConnectTimeout(15000); 
+            conn.setReadTimeout(15000);
+
             BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
             StringBuilder response = new StringBuilder();
             String line;
@@ -457,7 +462,7 @@ public class FloatingService extends Service {
         } catch (Exception e) {
             return "Translation failed. Check internet connection.\nError: " + e.getMessage();
         }
-    }
+        }
 
     class GlowColumn extends LinearLayout {
         public GlowColumn(Context context) {
