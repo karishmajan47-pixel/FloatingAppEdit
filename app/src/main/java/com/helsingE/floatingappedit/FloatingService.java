@@ -364,15 +364,8 @@ public class FloatingService extends Service {
                 toggleApps(false);
                 Intent calcIntent = new Intent(FloatingService.this, CalculatorActivity.class);
                 calcIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    ActivityOptions options = ActivityOptions.makeBasic();
-                    // Opens the calculator in a floating window
-                    options.setLaunchBounds(new Rect(boardParams.x, boardParams.y, boardParams.x + dp(300), boardParams.y + dp(450)));
-                    startActivity(calcIntent, options.toBundle());
-                } catch (Exception e) {
-                    startActivity(calcIntent);
-                }
-                return; // Stop here so it doesn't try to open it as a normal app
+                startActivity(calcIntent); // Opens as a centered Dialog
+                return;
             }
             
             // 2. OPEN NORMAL APPS
