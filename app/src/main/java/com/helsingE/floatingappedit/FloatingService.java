@@ -857,4 +857,5 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
+   }
 }
