@@ -401,7 +401,6 @@ public class FloatingService extends Service {
                 }
             }
         }
-    }
 
     private BroadcastReceiver textReceiver = new BroadcastReceiver() {
         @Override
