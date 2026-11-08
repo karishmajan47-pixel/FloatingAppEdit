@@ -17,6 +17,7 @@ class CalculatorWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         
         if (intent.action == "WIDGET_BUTTON_CLICK") {
+            Toast.makeText(context, "Widget Button Clicked!", Toast.LENGTH_SHORT).show()
             val buttonText = intent.getStringExtra("BUTTON_TEXT") ?: return
             var currentEquation = intent.getStringExtra("CURRENT_EQUATION") ?: ""
 
