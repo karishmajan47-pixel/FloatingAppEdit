@@ -4,7 +4,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import android.widget.Toast
+import android.widget.Toast // <--- ADD THIS
 
 class CalculatorWidget : AppWidgetProvider() {
 
@@ -18,23 +18,19 @@ class CalculatorWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         
         if (intent.action == "WIDGET_BUTTON_CLICK") {
+            // THIS WILL PROVE IF THE WIDGET IS WORKING
             Toast.makeText(context, "Widget Button Clicked!", Toast.LENGTH_SHORT).show()
+
             val buttonText = intent.getStringExtra("BUTTON_TEXT") ?: return
             var currentEquation = intent.getStringExtra("CURRENT_EQUATION") ?: ""
 
-            // Handle button logic
             when (buttonText) {
                 "C" -> currentEquation = ""
                 "⌫" -> if (currentEquation.isNotEmpty()) currentEquation = currentEquation.dropLast(1)
-                "=" -> {
-                    // TODO: Put your real math logic here!
-                    // For testing, let's just show a "Done" message
-                    currentEquation = "MathDone" 
-                }
+                "=" -> currentEquation = "Result" // Placeholder
                 else -> currentEquation += buttonText
             }
 
-            // Update the widget
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -45,7 +41,6 @@ class CalculatorWidget : AppWidgetProvider() {
 
     private fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, displayText: String, equation: String) {
         val views = RemoteViews(context.packageName, R.layout.widget_calculator)
-        
         views.setTextViewText(R.id.widget_display, if (displayText.isEmpty()) "0" else displayText)
 
         val buttons = mapOf(
@@ -56,8 +51,8 @@ class CalculatorWidget : AppWidgetProvider() {
             R.id.btn_eq to "=", R.id.btn_c to "C", R.id.btn_del to "⌫"
         )
 
-                for ((id, text) in buttons) {
-            // 🚨 CHECK THIS LINE 🚨
+        for ((id, text) in buttons) {
+            // IT MUST BE CalculatorWidget::class.java. NOT MainActivity.
             val intent = Intent(context, CalculatorWidget::class.java).apply {
                 action = "WIDGET_BUTTON_CLICK"
                 putExtra("BUTTON_TEXT", text)
@@ -65,13 +60,12 @@ class CalculatorWidget : AppWidgetProvider() {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             }
             
-            // 🚨 CHECK THIS LINE 🚨
+            // IT MUST BE getBroadcast. NOT getActivity.
             val pendingIntent = PendingIntent.getBroadcast(
                 context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(id, pendingIntent)
-                }
-
+        }
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 }
