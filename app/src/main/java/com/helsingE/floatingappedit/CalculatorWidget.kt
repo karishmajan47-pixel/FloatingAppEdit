@@ -67,22 +67,23 @@ class CalculatorWidget : AppWidgetProvider() {
         )
 
         // Attach a click listener (PendingIntent) to every button
-        for ((id, text) in buttons) {
-            val intent = Intent(context, CalculatorWidget::class.java).apply {
-                action = "WIDGET_BUTTON_CLICK"
-                putExtra("BUTTON_TEXT", text)
-                putExtra("CURRENT_DISPLAY", displayText)
-                putExtra("CURRENT_EQUATION", equation)
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            }
-            
-            // FLAG_IMMUTABLE is required for Android 12+
-            val pendingIntent = PendingIntent.getBroadcast(
-                context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(id, pendingIntent)
-        }
-
-        appWidgetManager.updateAppWidget(appWidgetId, views)
+        // Get the layout and set the click listener
+for ((id, text) in buttons) {
+    val intent = Intent(context, CalculatorWidget::class.java).apply {
+        action = "WIDGET_BUTTON_CLICK"
+        putExtra("BUTTON_TEXT", text)
+        putExtra("CURRENT_DISPLAY", displayText)
+        putExtra("CURRENT_EQUATION", equation)
+        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
     }
+    
+    // 🚨 THIS IS THE CRUCIAL LINE 🚨
+    // It MUST say getBroadcast, NOT getActivity
+    val pendingIntent = PendingIntent.getBroadcast(
+        context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+    
+    // Attach it to the specific button
+    views.setOnClickPendingIntent(id, pendingIntent)
+}
 }
