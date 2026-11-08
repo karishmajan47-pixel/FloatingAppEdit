@@ -16,33 +16,23 @@ class CalculatorWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         
-        // This is triggered when a button is clicked
         if (intent.action == "WIDGET_BUTTON_CLICK") {
             val buttonText = intent.getStringExtra("BUTTON_TEXT") ?: return
-            val currentDisplay = intent.getStringExtra("CURRENT_DISPLAY") ?: ""
             var currentEquation = intent.getStringExtra("CURRENT_EQUATION") ?: ""
 
             // Handle button logic
             when (buttonText) {
-                "C" -> {
-                    currentEquation = ""
-                }
+                "C" -> currentEquation = ""
+                "⌫" -> if (currentEquation.isNotEmpty()) currentEquation = currentEquation.dropLast(1)
                 "=" -> {
-                    // TODO: Replace this with your actual math evaluation logic!
-                    // Example: currentEquation = evaluate(currentEquation).toString()
-                    currentEquation = "Result" // Placeholder
+                    // TODO: Put your real math logic here!
+                    // For testing, let's just show a "Done" message
+                    currentEquation = "MathDone" 
                 }
-                "⌫" -> {
-                    if (currentEquation.isNotEmpty()) {
-                        currentEquation = currentEquation.dropLast(1)
-                    }
-                }
-                else -> {
-                    currentEquation += buttonText
-                }
+                else -> currentEquation += buttonText
             }
 
-            // Update the widget with the new text
+            // Update the widget
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -54,10 +44,8 @@ class CalculatorWidget : AppWidgetProvider() {
     private fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, displayText: String, equation: String) {
         val views = RemoteViews(context.packageName, R.layout.widget_calculator)
         
-        // Update Display
         views.setTextViewText(R.id.widget_display, if (displayText.isEmpty()) "0" else displayText)
 
-        // Map all buttons to their IDs
         val buttons = mapOf(
             R.id.btn_0 to "0", R.id.btn_1 to "1", R.id.btn_2 to "2", R.id.btn_3 to "3",
             R.id.btn_4 to "4", R.id.btn_5 to "5", R.id.btn_6 to "6", R.id.btn_7 to "7",
@@ -66,24 +54,22 @@ class CalculatorWidget : AppWidgetProvider() {
             R.id.btn_eq to "=", R.id.btn_c to "C", R.id.btn_del to "⌫"
         )
 
-        // Attach a click listener (PendingIntent) to every button
-        // Get the layout and set the click listener
-for ((id, text) in buttons) {
-    val intent = Intent(context, CalculatorWidget::class.java).apply {
-        action = "WIDGET_BUTTON_CLICK"
-        putExtra("BUTTON_TEXT", text)
-        putExtra("CURRENT_DISPLAY", displayText)
-        putExtra("CURRENT_EQUATION", equation)
-        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        for ((id, text) in buttons) {
+            // This explicitly targets CalculatorWidget, NOT MainActivity
+            val intent = Intent(context, CalculatorWidget::class.java).apply {
+                action = "WIDGET_BUTTON_CLICK"
+                putExtra("BUTTON_TEXT", text)
+                putExtra("CURRENT_EQUATION", equation)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            }
+            
+            // getBroadcast keeps you on the home screen.
+            val pendingIntent = PendingIntent.getBroadcast(
+                context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(id, pendingIntent)
+        }
+
+        appWidgetManager.updateAppWidget(appWidgetId, views)
     }
-    
-    // 🚨 THIS IS THE CRUCIAL LINE 🚨
-    // It MUST say getBroadcast, NOT getActivity
-    val pendingIntent = PendingIntent.getBroadcast(
-        context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
-    
-    // Attach it to the specific button
-    views.setOnClickPendingIntent(id, pendingIntent)
-}
 }
