@@ -4,56 +4,77 @@
     android:layout_height="match_parent"
     android:background="#1E1E1E"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="4dp">
 
     <!-- Display Screen -->
     <TextView
         android:id="@+id/widget_display"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:background="#000000"
         android:gravity="end|center_vertical"
-        android:padding="8dp"
+        android:padding="4dp"
         android:text="0"
         android:textColor="#FFFFFF"
-        android:textSize="28sp" />
+        android:textSize="20sp" />
 
-    <!-- Button Grid -->
-    <GridLayout
+    <!-- Row 1 -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:columnCount="4"
-        android:rowCount="5">
+        android:orientation="horizontal">
+        <TextView android:id="@+id/btn_c" style="@style/WidgetBtn" android:text="C" />
+        <TextView android:id="@+id/btn_pct" style="@style/WidgetBtn" android:text="%" />
+        <TextView android:id="@+id/btn_div" style="@style/WidgetBtn" android:text="/" />
+        <TextView android:id="@+id/btn_mul" style="@style/WidgetBtn" android:text="*" />
+    </LinearLayout>
 
-        <!-- Row 1 -->
-        <Button android:id="@+id/btn_c" android:text="C" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_pct" android:text="%" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_div" android:text="/" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_mul" android:text="*" android:layout_columnWeight="1" />
+    <!-- Row 2 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/btn_7" style="@style/WidgetBtn" android:text="7" />
+        <TextView android:id="@+id/btn_8" style="@style/WidgetBtn" android:text="8" />
+        <TextView android:id="@+id/btn_9" style="@style/WidgetBtn" android:text="9" />
+        <TextView android:id="@+id/btn_sub" style="@style/WidgetBtn" android:text="-" />
+    </LinearLayout>
 
-        <!-- Row 2 -->
-        <Button android:id="@+id/btn_7" android:text="7" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_8" android:text="8" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_9" android:text="9" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_sub" android:text="-" android:layout_columnWeight="1" />
+    <!-- Row 3 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/btn_4" style="@style/WidgetBtn" android:text="4" />
+        <TextView android:id="@+id/btn_5" style="@style/WidgetBtn" android:text="5" />
+        <TextView android:id="@+id/btn_6" style="@style/WidgetBtn" android:text="6" />
+        <TextView android:id="@+id/btn_add" style="@style/WidgetBtn" android:text="+" />
+    </LinearLayout>
 
-        <!-- Row 3 -->
-        <Button android:id="@+id/btn_4" android:text="4" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_5" android:text="5" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_6" android:text="6" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_add" android:text="+" android:layout_columnWeight="1" />
+    <!-- Row 4 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/btn_1" style="@style/WidgetBtn" android:text="1" />
+        <TextView android:id="@+id/btn_2" style="@style/WidgetBtn" android:text="2" />
+        <TextView android:id="@+id/btn_3" style="@style/WidgetBtn" android:text="3" />
+        <TextView android:id="@+id/btn_eq" style="@style/WidgetBtn" android:text="=" android:background="#4CAF50"/>
+    </LinearLayout>
 
-        <!-- Row 4 -->
-        <Button android:id="@+id/btn_1" android:text="1" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_2" android:text="2" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_3" android:text="3" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_eq" android:text="=" android:layout_rowSpan="2" android:layout_columnWeight="1" />
-
-        <!-- Row 5 -->
-        <Button android:id="@+id/btn_0" android:text="0" android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_dot" android:text="." android:layout_columnWeight="1" />
-        <Button android:id="@+id/btn_del" android:text="⌫" android:layout_columnWeight="1" />
-
-    </GridLayout>
+    <!-- Row 5 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/btn_0" style="@style/WidgetBtn" android:text="0" />
+        <TextView android:id="@+id/btn_dot" style="@style/WidgetBtn" android:text="." />
+        <TextView android:id="@+id/btn_del" style="@style/WidgetBtn" android:text="⌫" />
+    </LinearLayout>
 </LinearLayout>
