@@ -4,13 +4,28 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import android.widget.Toast // <--- ADD THIS
+import android.widget.Toast
 
 class CalculatorWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (appWidgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, appWidgetId, "0", "")
+            val views = RemoteViews(context.packageName, R.layout.widget_calculator)
+            
+            // ONLY attach a click listener to ONE button (the '1' button)
+            val intent = Intent(context, CalculatorWidget::class.java).apply {
+                action = "WIDGET_BUTTON_CLICK"
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            }
+            
+            val pendingIntent = PendingIntent.getBroadcast(
+                context, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            
+            // Set it ONLY on the '1' button
+            views.setOnClickPendingIntent(R.id.btn_1, pendingIntent)
+            
+            appWidgetManager.updateAppWidget(appWidgetId, views)
         }
     }
 
@@ -18,54 +33,8 @@ class CalculatorWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         
         if (intent.action == "WIDGET_BUTTON_CLICK") {
-            // THIS WILL PROVE IF THE WIDGET IS WORKING
-            Toast.makeText(context, "Widget Button Clicked!", Toast.LENGTH_SHORT).show()
-
-            val buttonText = intent.getStringExtra("BUTTON_TEXT") ?: return
-            var currentEquation = intent.getStringExtra("CURRENT_EQUATION") ?: ""
-
-            when (buttonText) {
-                "C" -> currentEquation = ""
-                "⌫" -> if (currentEquation.isNotEmpty()) currentEquation = currentEquation.dropLast(1)
-                "=" -> currentEquation = "Result" // Placeholder
-                else -> currentEquation += buttonText
-            }
-
-            val appWidgetManager = AppWidgetManager.getInstance(context)
-            val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-            if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                updateWidget(context, appWidgetManager, appWidgetId, currentEquation, currentEquation)
-            }
+            // SHOW A POPUP
+            Toast.makeText(context, "IT WORKS!", Toast.LENGTH_LONG).show()
         }
-    }
-
-    private fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, displayText: String, equation: String) {
-        val views = RemoteViews(context.packageName, R.layout.widget_calculator)
-        views.setTextViewText(R.id.widget_display, if (displayText.isEmpty()) "0" else displayText)
-
-        val buttons = mapOf(
-            R.id.btn_0 to "0", R.id.btn_1 to "1", R.id.btn_2 to "2", R.id.btn_3 to "3",
-            R.id.btn_4 to "4", R.id.btn_5 to "5", R.id.btn_6 to "6", R.id.btn_7 to "7",
-            R.id.btn_8 to "8", R.id.btn_9 to "9", R.id.btn_add to "+", R.id.btn_sub to "-",
-            R.id.btn_mul to "*", R.id.btn_div to "/", R.id.btn_pct to "%", R.id.btn_dot to ".",
-            R.id.btn_eq to "=", R.id.btn_c to "C", R.id.btn_del to "⌫"
-        )
-
-        for ((id, text) in buttons) {
-            // IT MUST BE CalculatorWidget::class.java. NOT MainActivity.
-            val intent = Intent(context, CalculatorWidget::class.java).apply {
-                action = "WIDGET_BUTTON_CLICK"
-                putExtra("BUTTON_TEXT", text)
-                putExtra("CURRENT_EQUATION", equation)
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            }
-            
-            // IT MUST BE getBroadcast. NOT getActivity.
-            val pendingIntent = PendingIntent.getBroadcast(
-                context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(id, pendingIntent)
-        }
-        appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 }
