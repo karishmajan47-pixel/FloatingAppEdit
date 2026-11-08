@@ -56,8 +56,8 @@ class CalculatorWidget : AppWidgetProvider() {
             R.id.btn_eq to "=", R.id.btn_c to "C", R.id.btn_del to "⌫"
         )
 
-        for ((id, text) in buttons) {
-            // This explicitly targets CalculatorWidget, NOT MainActivity
+                for ((id, text) in buttons) {
+            // 🚨 CHECK THIS LINE 🚨
             val intent = Intent(context, CalculatorWidget::class.java).apply {
                 action = "WIDGET_BUTTON_CLICK"
                 putExtra("BUTTON_TEXT", text)
@@ -65,12 +65,12 @@ class CalculatorWidget : AppWidgetProvider() {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             }
             
-            // getBroadcast keeps you on the home screen.
+            // 🚨 CHECK THIS LINE 🚨
             val pendingIntent = PendingIntent.getBroadcast(
                 context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(id, pendingIntent)
-        }
+                }
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
