@@ -35,7 +35,7 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
-        <receiver android:name=".CalculatorWidget" android:exported="false">
+        <receiver android:name=".CalculatorWidget" android:exported="true">
     <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
         <action android:name="WIDGET_BUTTON_CLICK" />
