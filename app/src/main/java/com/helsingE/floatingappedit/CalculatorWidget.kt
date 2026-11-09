@@ -1,4 +1,4 @@
-import android.app.PendingIntent
+package com.helsing.floatingappedit
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
