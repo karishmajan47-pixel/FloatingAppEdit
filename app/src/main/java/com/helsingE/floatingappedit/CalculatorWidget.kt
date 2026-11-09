@@ -10,22 +10,7 @@ class CalculatorWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (appWidgetId in appWidgetIds) {
-            val views = RemoteViews(context.packageName, R.layout.widget_calculator)
-            
-            // ONLY attach a click listener to ONE button (the '1' button)
-            val intent = Intent(context, CalculatorWidget::class.java).apply {
-                action = "WIDGET_BUTTON_CLICK"
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            }
-            
-            val pendingIntent = PendingIntent.getBroadcast(
-                context, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            
-            // Set it ONLY on the '1' button
-            views.setOnClickPendingIntent(R.id.btn_1, pendingIntent)
-            
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            updateWidget(context, appWidgetManager, appWidgetId)
         }
     }
 
@@ -33,8 +18,42 @@ class CalculatorWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         
         if (intent.action == "WIDGET_BUTTON_CLICK") {
-            // SHOW A POPUP
-            Toast.makeText(context, "IT WORKS!", Toast.LENGTH_LONG).show()
+            val buttonText = intent.getStringExtra("BUTTON_TEXT") ?: return
+            
+            // Show a toast so you KNOW it clicked without opening the app
+            Toast.makeText(context, "You clicked: $buttonText", Toast.LENGTH_SHORT).show()
+
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                updateWidget(context, appWidgetManager, appWidgetId)
+            }
         }
+    }
+
+    private fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+        val views = RemoteViews(context.packageName, R.layout.widget_calculator)
+
+        val buttons = mapOf(
+            R.id.btn_1 to "1", R.id.btn_2 to "2", R.id.btn_3 to "3",
+            R.id.btn_4 to "4", R.id.btn_5 to "5", R.id.btn_6 to "6",
+            R.id.btn_7 to "7", R.id.btn_8 to "8", R.id.btn_9 to "9"
+        )
+
+        for ((id, text) in buttons) {
+            // 🚨 MUST BE CalculatorWidget::class.java
+            val intent = Intent(context, CalculatorWidget::class.java).apply {
+                action = "WIDGET_BUTTON_CLICK"
+                putExtra("BUTTON_TEXT", text)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            }
+            
+            // 🚨 MUST BE getBroadcast
+            val pendingIntent = PendingIntent.getBroadcast(
+                context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(id, pendingIntent)
+        }
+        appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 }
