@@ -1,4 +1,4 @@
-package com.helsing.floatingappedit // <-- CHECK THIS LINE!!!
+package com.helsingE.floatingappedit // <-- Notice the Capital E!
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -9,8 +9,6 @@ import android.widget.Toast
 class CalculatorWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        // We are doing NOTHING here except showing a Toast. 
-        // No RemoteViews, no buttons, no pending intents.
         Toast.makeText(context, "Widget Loaded Successfully!", Toast.LENGTH_LONG).show()
     }
 
