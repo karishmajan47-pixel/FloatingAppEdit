@@ -38,7 +38,8 @@
         <receiver android:name=".CalculatorWidget" android:exported="true">
     <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-        <action android:name="WIDGET_BUTTON_CLICK" />
+        <!-- Let's change this action string to be unique to avoid cache issues -->
+        <action android:name="com.helsing.floatingappedit.WIDGET_CLICK" />
     </intent-filter>
     <meta-data
         android:name="android.appwidget.provider"
