@@ -28,6 +28,5 @@ dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'androidx.appcompat:appcompat:1.4.2' // (or whatever version you have)
     
-    // 👇 ADD THIS LINE 👇
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.10'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.6.21"
 }
