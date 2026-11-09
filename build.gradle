@@ -1,4 +1,5 @@
 buildscript {
+    id 'org.jetbrains.kotlin.android' version '1.8.10' apply false
     repositories {
         google()
         mavenCentral()
