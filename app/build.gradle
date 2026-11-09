@@ -38,3 +38,7 @@ dependencies {
     
     implementation "org.jetbrains.kotlin:kotlin-stdlib:1.6.21"
 }
+configurations.all {
+    exclude group: 'androidx.emoji2', module: 'emoji2'
+    exclude group: 'androidx.emoji2', module: 'emoji2-views-helper'
+}
