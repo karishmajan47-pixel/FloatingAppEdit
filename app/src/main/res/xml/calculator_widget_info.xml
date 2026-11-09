@@ -4,6 +4,5 @@
     android:minHeight="110dp"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_calculator"
-    android:previewLayout="@layout/widget_calculator"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />
