@@ -775,9 +775,45 @@ public class FloatingService extends Service {
             }
             handler.postDelayed(this, 1000);
         }
-    };
-        void showVpnPopup() {
+        }; // <-- This closes the tick Runnable
+
+    void showVpnPopup() {
         View popupView = getLayoutInflater().inflate(R.layout.dialog_vpn, null);
-        // ... rest of the method
+
+        int width = WindowManager.LayoutParams.WRAP_CONTENT;
+        int height = WindowManager.LayoutParams.WRAP_CONTENT;
+        boolean focusable = true;
+        final android.widget.PopupWindow popupWindow = new android.widget.PopupWindow(popupView, width, height, focusable);
+
+        popupWindow.showAtLocation(boardView, Gravity.CENTER, 0, 0);
+
+        android.widget.RadioGroup rgCountries = popupView.findViewById(R.id.rg_countries);
+        Button btnActivate = popupView.findViewById(R.id.btn_activate_vpn);
+        Button btnDisconnect = popupView.findViewById(R.id.btn_disconnect_vpn);
+
+        btnActivate.setOnClickListener(v -> {
+            int selectedId = rgCountries.getCheckedRadioButtonId();
+            String selectedCountry = "";
+
+            if (selectedId == R.id.rb_india) selectedCountry = "INDIA";
+            else if (selectedId == R.id.rb_mexico) selectedCountry = "MEXICO";
+            else if (selectedId == R.id.rb_singapore) selectedCountry = "SINGAPORE";
+
+            Intent vpnIntent = new Intent(this, MyVpnService.class);
+            vpnIntent.putExtra("COUNTRY", selectedCountry);
+            startService(vpnIntent);
+            
+            Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
+            popupWindow.dismiss();
+        });
+
+        btnDisconnect.setOnClickListener(v -> {
+            Intent vpnIntent = new Intent(this, MyVpnService.class);
+            vpnIntent.setAction("DISCONNECT");
+            startService(vpnIntent);
+            
+            Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
+            popupWindow.dismiss();
+        });
     }
 }
