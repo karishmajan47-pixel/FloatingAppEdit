@@ -48,6 +48,7 @@
         <receiver android:name=".NoteWidget" android:exported="true">
     <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="com.helsingE.floatingappedit.NOTE_CLICK" />
     </intent-filter>
     <meta-data
         android:name="android.appwidget.provider"
