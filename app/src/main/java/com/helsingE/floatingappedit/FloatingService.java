@@ -776,4 +776,8 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
+        void showVpnPopup() {
+        View popupView = getLayoutInflater().inflate(R.layout.dialog_vpn, null);
+        // ... rest of the method
+    }
 }
