@@ -776,10 +776,3 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
-                    // 1. CHECK IF IT'S THE VPN CHANGER
-            if ("__CALCULATOR__".equals(pkg)) {
-                toggleApps(false);
-                showVpnPopup(); // 👈 CALL THE NEW POPUP HERE
-                return;
-            }
-}
