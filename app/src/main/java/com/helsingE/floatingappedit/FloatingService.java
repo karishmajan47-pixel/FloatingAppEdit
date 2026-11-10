@@ -776,50 +776,10 @@ public class FloatingService extends Service {
             handler.postDelayed(this, 1000);
         }
     };
-        void showVpnPopup() {
-        // 1. Inflate the popup layout (we created this earlier)
-        View popupView = getLayoutInflater().inflate(R.layout.dialog_vpn, null);
-
-        // 2. Create the PopupWindow
-        int width = WindowManager.LayoutParams.WRAP_CONTENT;
-        int height = WindowManager.LayoutParams.WRAP_CONTENT;
-        boolean focusable = true; // Allows tapping outside to close
-        final android.widget.PopupWindow popupWindow = new android.widget.PopupWindow(popupView, width, height, focusable);
-
-        // Show the popup near the floating icon
-        popupWindow.showAtLocation(boardView, Gravity.CENTER, 0, 0);
-
-        // 3. Find the UI elements
-        android.widget.RadioGroup rgCountries = popupView.findViewById(R.id.rg_countries);
-        Button btnActivate = popupView.findViewById(R.id.btn_activate_vpn);
-        Button btnDisconnect = popupView.findViewById(R.id.btn_disconnect_vpn);
-
-        // 4. Handle Activate Click
-        btnActivate.setOnClickListener(v -> {
-            int selectedId = rgCountries.getCheckedRadioButtonId();
-            String selectedCountry = "";
-
-            if (selectedId == R.id.rb_india) selectedCountry = "INDIA";
-            else if (selectedId == R.id.rb_mexico) selectedCountry = "MEXICO";
-            else if (selectedId == R.id.rb_singapore) selectedCountry = "SINGAPORE";
-
-            // Start the VPN Service
-            Intent vpnIntent = new Intent(this, MyVpnService.class);
-            vpnIntent.putExtra("COUNTRY", selectedCountry);
-            startService(vpnIntent);
-            
-            Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
-            popupWindow.dismiss();
-        });
-
-        // 5. Handle Disconnect Click
-        btnDisconnect.setOnClickListener(v -> {
-            Intent vpnIntent = new Intent(this, MyVpnService.class);
-            vpnIntent.setAction("DISCONNECT");
-            startService(vpnIntent);
-            
-            Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
-            popupWindow.dismiss();
-        });
-    }
+                    // 1. CHECK IF IT'S THE VPN CHANGER
+            if ("__CALCULATOR__".equals(pkg)) {
+                toggleApps(false);
+                showVpnPopup(); // 👈 CALL THE NEW POPUP HERE
+                return;
+            }
 }
