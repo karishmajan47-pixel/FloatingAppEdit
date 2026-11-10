@@ -1,21 +1,51 @@
-// Inside MyVpnService.java
+package com.helsingE.floatingappedit;
 
-String configToUse = "";
+import android.content.Intent;
+import android.net.VpnService;
+import android.os.IBinder;
+import android.widget.Toast;
 
-// Get the country the user selected
-String selectedCountry = intent.getStringExtra("COUNTRY");
-
-if ("INDIA".equals(selectedCountry)) {
-    // Paste your India WireGuard config here
-    configToUse = "[Interface]\nPrivateKey = ...\n[Peer]\nEndpoint = 123.45.67.89:51820\n...";
+public class MyVpnService extends VpnService {
     
-} else if ("MEXICO".equals(selectedCountry)) {
-    // Paste your Mexico WireGuard config here
-    configToUse = "[Interface]\nPrivateKey = ...\n[Peer]\nEndpoint = 98.76.54.32:51820\n...";
-    
-} else if ("SINGAPORE".equals(selectedCountry)) {
-    // Paste your Singapore WireGuard config here
-    configToUse = "[Interface]\nPrivateKey = ...\n[Peer]\nEndpoint = 111.22.33.44:51820\n...";
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null) {
+            
+            // 1. Check if the user pressed "Disconnect"
+            if ("DISCONNECT".equals(intent.getAction())) {
+                Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
+                stopSelf(); // Stop the service
+                return START_NOT_STICKY;
+            }
+
+            // 2. Check which country the user selected
+            String selectedCountry = intent.getStringExtra("COUNTRY");
+            String configToUse = "";
+
+            if ("INDIA".equals(selectedCountry)) {
+                // 👇 PASTE YOUR REAL INDIA CONFIG HERE LATER 👇
+                configToUse = "[Interface]\nPrivateKey = YOUR_KEY\n[Peer]\nEndpoint = YOUR_IP:51820";
+                
+            } else if ("MEXICO".equals(selectedCountry)) {
+                // 👇 PASTE YOUR REAL MEXICO CONFIG HERE LATER 👇
+                configToUse = "[Interface]\nPrivateKey = YOUR_KEY\n[Peer]\nEndpoint = YOUR_IP:51820";
+                
+            } else if ("SINGAPORE".equals(selectedCountry)) {
+                // 👇 PASTE YOUR REAL SINGAPORE CONFIG HERE LATER 👇
+                configToUse = "[Interface]\nPrivateKey = YOUR_KEY\n[Peer]\nEndpoint = YOUR_IP:51820";
+            }
+
+            // 3. Connect to the VPN
+            if (!configToUse.isEmpty()) {
+                Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
+                // The actual WireGuard connection code will go here later!
+            }
+        }
+        return START_STICKY;
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return super.onBind(intent);
+    }
 }
-
-// Now pass 'configToUse' to the WireGuard backend to connect!
