@@ -31,10 +31,13 @@ class CalculatorWidget : AppWidgetProvider() {
                                 "=" -> {
                     if (currentEquation.isNotEmpty()) {
                         try {
-                            // 🧮 ACTUAL MATH LOGIC
-                            val result = net.objecthunter.exp4j.ExpressionBuilder(currentEquation).build().evaluate()
+                            // 1. Replace % with /100 (e.g., "555*2%" becomes "555*2/100")
+                            val sanitizedEquation = currentEquation.replace("%", "/100")
+
+                            // 2. Do the math
+                            val result = net.objecthunter.exp4j.ExpressionBuilder(sanitizedEquation).build().evaluate()
                             
-                            // Check if the result is a whole number (e.g., 4.0) and remove the .0
+                            // 3. Remove the .0 if it's a whole number
                             currentEquation = if (result % 1.0 == 0.0) {
                                 result.toInt().toString()
                             } else {
