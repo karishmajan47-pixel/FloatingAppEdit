@@ -28,13 +28,21 @@ class CalculatorWidget : AppWidgetProvider() {
             when (buttonText) {
                 "C" -> currentEquation = ""
                 "⌫" -> if (currentEquation.isNotEmpty()) currentEquation = currentEquation.dropLast(1)
-                "=" -> {
-                    // Basic logic for testing. You can add a real math evaluator here later.
-                    try {
-                        // (Note: This is just a placeholder. You'll need a proper math parser for production)
-                        currentEquation = "Result" 
-                    } catch (e: Exception) {
-                        currentEquation = "Error"
+                                "=" -> {
+                    if (currentEquation.isNotEmpty()) {
+                        try {
+                            // 🧮 ACTUAL MATH LOGIC
+                            val result = net.objecthunter.exp4j.ExpressionBuilder(currentEquation).build().evaluate()
+                            
+                            // Check if the result is a whole number (e.g., 4.0) and remove the .0
+                            currentEquation = if (result % 1.0 == 0.0) {
+                                result.toInt().toString()
+                            } else {
+                                result.toString()
+                            }
+                        } catch (e: Exception) {
+                            currentEquation = "Error"
+                        }
                     }
                 }
                 else -> currentEquation += buttonText
