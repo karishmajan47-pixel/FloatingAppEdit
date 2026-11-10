@@ -778,7 +778,7 @@ public class FloatingService extends Service {
         }; // <-- This closes the tick Runnable
 
     void showVpnPopup() {
-        View popupView = getLayoutInflater().inflate(R.layout.dialog_vpn, null);
+        View popupView = android.view.LayoutInflater.from(this).inflate(R.layout.dialog_vpn, null);
 
         int width = WindowManager.LayoutParams.WRAP_CONTENT;
         int height = WindowManager.LayoutParams.WRAP_CONTENT;
