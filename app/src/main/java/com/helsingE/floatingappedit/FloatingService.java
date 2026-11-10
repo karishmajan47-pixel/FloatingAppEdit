@@ -366,7 +366,7 @@ public class FloatingService extends Service {
             // 1. CHECK IF IT'S THE CALCULATOR
             if ("__CALCULATOR__".equals(pkg)) {
                 toggleApps(false);
-                showVpnPopup();
+                FloatingService.this.showVpnPopup();
                 return;
             }
             
