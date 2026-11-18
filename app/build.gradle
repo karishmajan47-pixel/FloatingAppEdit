@@ -41,7 +41,7 @@ dependencies {
     implementation 'com.wireguard.android:tunnel:1.0.20230427'
     
     // 👇 MAKE SURE THIS LINE IS HERE 👇
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib:1.6.21"
 }
