@@ -798,6 +798,7 @@ public class FloatingService extends Service {
             if (selectedId == R.id.rb_india) selectedCountry = "INDIA";
             else if (selectedId == R.id.rb_mexico) selectedCountry = "MEXICO";
             else if (selectedId == R.id.rb_singapore) selectedCountry = "SINGAPORE";
+            else if (selectedId == R.id.rb_pakistan) selectedCountry = "PAKISTAN";
 
             // 👇 UPDATED PERMISSION CHECK 👇
             Intent prepareIntent = android.net.VpnService.prepare(this);
