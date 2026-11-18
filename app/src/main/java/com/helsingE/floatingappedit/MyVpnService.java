@@ -62,11 +62,16 @@ public class MyVpnService extends VpnService {
                 configToUse = "[Interface]\nAddress = 192.168.6.66/32\nDNS = 1.1.1.1,8.8.8.8\nPrivateKey = SMmKEoLqksU41ENkzcSlxm8zQ002n4RTxkt00c75T0M=\n\n[Peer]\nPublicKey=i22ZBHxMIW3RJ5wWiqPKF/Npe8O5uAHNiYz7/SIRKiU=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = in10.vpnjantit.com:8888";
             } 
 
-            if (!configToUse.isEmpty()) {
+            
+                if (!configToUse.isEmpty()) {
+                // 👇 CREATE A FINAL COPY OF THE CONFIG FOR THE THREAD 👇
+                final String finalConfigText = configToUse;
+
                 // 👇 RUN CONNECTION ON BACKGROUND THREAD 👇
                 new Thread(() -> {
                     try {
-                        Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(configToUse)));
+                        // Use finalConfigText here instead of configToUse
+                        Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(finalConfigText)));
 
                         currentTunnel = new Tunnel() {
                             @Override public String getName() { return "HelsingVPN"; }
