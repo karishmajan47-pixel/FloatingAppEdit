@@ -27,6 +27,12 @@
             android:text="🇮🇳 India (Mumbai)"
             android:textColor="#FFFFFF"
             android:checked="true"/>
+                <RadioButton
+            android:id="@+id/rb_pakistan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🇵🇰 Pakistan (Karachi)"
+            android:textColor="#FFFFFF"/>
 
         <RadioButton
             android:id="@+id/rb_mexico"
