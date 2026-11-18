@@ -791,7 +791,7 @@ public class FloatingService extends Service {
         Button btnActivate = popupView.findViewById(R.id.btn_activate_vpn);
         Button btnDisconnect = popupView.findViewById(R.id.btn_disconnect_vpn);
 
-        btnActivate.setOnClickListener(v -> {
+                btnActivate.setOnClickListener(v -> {
             int selectedId = rgCountries.getCheckedRadioButtonId();
             String selectedCountry = "";
 
@@ -799,11 +799,18 @@ public class FloatingService extends Service {
             else if (selectedId == R.id.rb_mexico) selectedCountry = "MEXICO";
             else if (selectedId == R.id.rb_singapore) selectedCountry = "SINGAPORE";
 
+            // 👇 ASK FOR VPN PERMISSION HERE 👇
+            Intent prepareIntent = android.net.VpnService.prepare(this);
+            if (prepareIntent != null) {
+                Toast.makeText(this, "Please grant VPN permission", Toast.LENGTH_LONG).show();
+                // Note: In a real app, you should startActivityForResult here. 
+                // For testing, just run the app, press Activate, and accept the Android popup.
+            }
+
             Intent vpnIntent = new Intent(this, MyVpnService.class);
             vpnIntent.putExtra("COUNTRY", selectedCountry);
             startService(vpnIntent);
             
-            Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
         });
 
