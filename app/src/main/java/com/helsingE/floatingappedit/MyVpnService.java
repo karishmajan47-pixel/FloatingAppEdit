@@ -1,8 +1,14 @@
 package com.helsingE.floatingappedit;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.net.VpnService;
+import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.widget.Toast;
 import com.wireguard.android.backend.Backend;
 import com.wireguard.android.backend.GoBackend;
@@ -17,16 +23,24 @@ public class MyVpnService extends VpnService {
     @Override
     public void onCreate() {
         super.onCreate();
-        // Initialize the WireGuard backend
         backend = new GoBackend(this);
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // 1. Keep the VPN alive in the background
+        String chId = "vpn_channel";
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(chId, "VPN Service", NotificationManager.IMPORTANCE_LOW);
+            getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        }
+        Notification.Builder b = (Build.VERSION.SDK_INT >= 26) ? new Notification.Builder(this, chId) : new Notification.Builder(this);
+        b.setContentTitle("HelsingDada VPN").setContentText("VPN is active").setSmallIcon(android.R.drawable.ic_lock_lock).setOngoing(true);
+        startForeground(2, b.build());
+
         if (intent != null) {
             String action = intent.getAction();
             
-            // 1. Handle Disconnect
             if ("DISCONNECT".equals(action)) {
                 if (currentTunnel != null) {
                     try {
@@ -36,39 +50,45 @@ public class MyVpnService extends VpnService {
                         e.printStackTrace();
                     }
                 }
+                stopForeground(true);
+                stopSelf();
                 return START_NOT_STICKY;
             }
 
-            // 2. Handle Connect
             String selectedCountry = intent.getStringExtra("COUNTRY");
             String configToUse = "";
 
             if ("INDIA".equals(selectedCountry)) {
                 configToUse = "[Interface]\nAddress = 192.168.6.66/32\nDNS = 1.1.1.1,8.8.8.8\nPrivateKey = SMmKEoLqksU41ENkzcSlxm8zQ002n4RTxkt00c75T0M=\n\n[Peer]\nPublicKey=i22ZBHxMIW3RJ5wWiqPKF/Npe8O5uAHNiYz7/SIRKiU=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = in10.vpnjantit.com:8888";
             } 
-            // (You will add Mexico and Singapore here later)
 
             if (!configToUse.isEmpty()) {
-                try {
-                    Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
-                    
-                    // Parse the text into a WireGuard Config object
-                    Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(configToUse)));
+                // 👇 RUN CONNECTION ON BACKGROUND THREAD 👇
+                new Thread(() -> {
+                    try {
+                        Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(configToUse)));
 
-                    // Create a tunnel
-                    currentTunnel = new Tunnel() {
-                        @Override public String getName() { return "HelsingVPN"; }
-                        @Override public void onStateChange(State newState) { }
-                    };
+                        currentTunnel = new Tunnel() {
+                            @Override public String getName() { return "HelsingVPN"; }
+                            @Override public void onStateChange(State newState) { }
+                        };
 
-                    // 🚀 START THE VPN
-                    backend.setState(currentTunnel, Tunnel.State.UP, config);
-                    Toast.makeText(this, "VPN CONNECTED!", Toast.LENGTH_SHORT).show();
+                        // Start the VPN
+                        backend.setState(currentTunnel, Tunnel.State.UP, config);
+                        
+                        // Show success message on UI thread
+                        new Handler(Looper.getMainLooper()).post(() ->
+                                Toast.makeText(this, "VPN CONNECTED!", Toast.LENGTH_SHORT).show()
+                        );
 
-                } catch (Exception e) {
-                    Toast.makeText(this, "Connection Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    e.printStackTrace();
-                }
+                    } catch (Exception e) {
+                        // Show error message on UI thread
+                        new Handler(Looper.getMainLooper()).post(() ->
+                                Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                        );
+                        e.printStackTrace();
+                    }
+                }).start();
             }
         }
         return START_STICKY;
