@@ -53,7 +53,7 @@ public class MyVpnService extends VpnService {
                     Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
                     
                     // Parse the text into a WireGuard Config object
-                    Config config = Config.parse(configToUse);
+                    Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(configToUse)));
 
                     // Create a tunnel
                     currentTunnel = new Tunnel() {
