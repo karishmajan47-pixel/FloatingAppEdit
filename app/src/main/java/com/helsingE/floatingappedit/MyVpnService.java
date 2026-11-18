@@ -58,19 +58,24 @@ public class MyVpnService extends VpnService {
             String selectedCountry = intent.getStringExtra("COUNTRY");
             String configToUse = "";
 
+            // 👇 ALL 4 COUNTRIES ARE NOW ADDED HERE 👇
             if ("INDIA".equals(selectedCountry)) {
                 configToUse = "[Interface]\nAddress = 192.168.6.66/32\nDNS = 1.1.1.1,8.8.8.8\nPrivateKey = SMmKEoLqksU41ENkzcSlxm8zQ002n4RTxkt00c75T0M=\n\n[Peer]\nPublicKey=i22ZBHxMIW3RJ5wWiqPKF/Npe8O5uAHNiYz7/SIRKiU=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = in10.vpnjantit.com:8888";
-            } 
+            } else if ("MEXICO".equals(selectedCountry)) {
+                configToUse = "[Interface]\nAddress = 192.168.6.101/32\nDNS = 1.1.1.1,8.8.8.8\nPrivateKey = yMg/bGM1q6JHZnv2w23uaJ6kzKqO2AGGvws6ABxSe2c=\n\n[Peer]\nPublicKey=Y8GB4wjM2+7xpXlb86mgo8BJalzSR83HQLA3r2E/aAI=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = mx1.vpnjantit.com:51820";
+            } else if ("SINGAPORE".equals(selectedCountry)) {
+                configToUse = "[Interface]\nAddress = 192.168.6.157/32\nDNS = 1.1.1.1,8.8.8.8\nPrivateKey = mHLwfPIfAvfjvlfSEnw/CxDLGM4xUVEdyOcj+Rsbb0c=\n\n[Peer]\nPublicKey=VzT2lFfjaWbn+zLzYgTLve0VjuZY0cQhG0fKLkLkeHA=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = sg1.vpnjantit.com:1024";
+            } else if ("PAKISTAN".equals(selectedCountry)) {
+                configToUse = "[Interface]\nAddress = 192.168.6.185/32\nDNS = 1.1.1.1,8.8.8.8\nPrivateKey = yINhWZflIu533+h0T45iq9rPrSJG8aQR2aO0daOeKFQ=\n\n[Peer]\nPublicKey=Yx3upiEAjU4Ojp621cIjQ5dnLU640wSuUnThAMM4ig8=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = pk2.vpnjantit.com:1024";
+            }
 
-            
-                if (!configToUse.isEmpty()) {
+            if (!configToUse.isEmpty()) {
                 // 👇 CREATE A FINAL COPY OF THE CONFIG FOR THE THREAD 👇
                 final String finalConfigText = configToUse;
 
                 // 👇 RUN CONNECTION ON BACKGROUND THREAD 👇
                 new Thread(() -> {
                     try {
-                        // Use finalConfigText here instead of configToUse
                         Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(finalConfigText)));
 
                         currentTunnel = new Tunnel() {
@@ -83,7 +88,7 @@ public class MyVpnService extends VpnService {
                         
                         // Show success message on UI thread
                         new Handler(Looper.getMainLooper()).post(() ->
-                                Toast.makeText(this, "VPN CONNECTED!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, "VPN CONNECTED to " + selectedCountry, Toast.LENGTH_SHORT).show()
                         );
 
                     } catch (Exception e) {
