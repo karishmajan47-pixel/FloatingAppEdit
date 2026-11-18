@@ -23,8 +23,8 @@ public class MyVpnService extends VpnService {
             String configToUse = "";
 
             if ("INDIA".equals(selectedCountry)) {
-                // 👇 PASTE YOUR REAL INDIA CONFIG HERE LATER 👇
-                configToUse = "[Interface]\nPrivateKey = YOUR_KEY\n[Peer]\nEndpoint = YOUR_IP:51820";
+    configToUse = "[Interface]\nAddress = 192.168.6.66/32\nDNS = 1.1.1.1,8.8.8.8\nPrivateKey = SMmKEoLqksU41ENkzcSlxm8zQ002n4RTxkt00c75T0M=\n\n[Peer]\nPublicKey=i22ZBHxMIW3RJ5wWiqPKF/Npe8O5uAHNiYz7/SIRKiU=\nAllowedIPs = 0.0.0.0/0, ::/0\nEndpoint = in10.vpnjantit.com:8888";
+} 
                 
             } else if ("MEXICO".equals(selectedCountry)) {
                 // 👇 PASTE YOUR REAL MEXICO CONFIG HERE LATER 👇
