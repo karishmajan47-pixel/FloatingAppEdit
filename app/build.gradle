@@ -11,25 +11,22 @@ android {
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
-          configurations.all {
+    
+    // Keep these to prevent the emoji2 crashes we fixed earlier
+    configurations.all {
         resolutionStrategy {
-            // Keep the existing forces for lifecycle
             force 'androidx.lifecycle:lifecycle-process:2.3.1'
             force 'androidx.lifecycle:lifecycle-runtime:2.3.1'
-            
-            // 👇 FORCE AN OLDER EMOJI2 VERSION 👇
             force 'androidx.emoji2:emoji2:1.0.0-alpha03'
             force 'androidx.emoji2:emoji2-views-helper:1.0.0-alpha03'
-            
-            // Keep the force for androidx.core
             force 'androidx.core:core:1.6.0'
+            force 'androidx.core:core-ktx:1.6.0'
         }
-          }
+    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
-        // 👇 ADD THIS LINE 👇
         coreLibraryDesugaringEnabled true
     }
 }
@@ -40,18 +37,8 @@ dependencies {
     implementation 'net.objecthunter:exp4j:0.4.8'
     implementation 'com.wireguard.android:tunnel:1.0.20230427'
     
-    // 👇 MAKE SURE THIS LINE IS HERE 👇
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+    // 👇 CHANGED TO 1.1.5 👇
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib:1.6.21"
-}
-
-// 👇 ADD THIS ONE FINAL BLOCK AT THE VERY BOTTOM OF THE FILE 👇
-configurations.all {
-    resolutionStrategy {
-        force 'androidx.core:core:1.6.0'
-        force 'androidx.core:core-ktx:1.6.0'
-        force 'androidx.lifecycle:lifecycle-process:2.3.1'
-        force 'androidx.lifecycle:lifecycle-runtime:2.3.1'
-    }
 }
