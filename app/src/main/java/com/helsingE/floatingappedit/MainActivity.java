@@ -34,6 +34,14 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         
+        // 👇 THIS IS THE MAGIC FIX FOR THE VPN PERMISSION 👇
+        Intent vpnIntent = android.net.VpnService.prepare(this);
+        if (vpnIntent != null) {
+            // This will pop up the big Android system box
+            startActivityForResult(vpnIntent, 999);
+        }
+        // 👆 ---------------------------------------------- 👆
+
         prefs = getSharedPreferences("FloatingApps", 0);
         selectedApps.clear();
         Set<String> savedApps = prefs.getStringSet("selected_apps", new HashSet<String>());
