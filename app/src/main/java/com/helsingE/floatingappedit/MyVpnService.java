@@ -41,15 +41,16 @@ public class MyVpnService extends VpnService {
         if (intent != null) {
             String action = intent.getAction();
             
-            if ("DISCONNECT".equals(action)) {
-                if (currentTunnel != null) {
-                    try {
+                        if ("DISCONNECT".equals(action)) {
+                try {
+                    if (currentTunnel != null) {
                         backend.setState(currentTunnel, Tunnel.State.DOWN, null);
-                        Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
-                    } catch (Exception e) {
-                        e.printStackTrace();
                     }
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
+                // Force the service and notification to die no matter what
+                Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
                 stopForeground(true);
                 stopSelf();
                 return START_NOT_STICKY;
