@@ -791,7 +791,8 @@ public class FloatingService extends Service {
         Button btnActivate = popupView.findViewById(R.id.btn_activate_vpn);
         Button btnDisconnect = popupView.findViewById(R.id.btn_disconnect_vpn);
 
-                        btnActivate.setOnClickListener(v -> {
+                                // 👇 ACTIVATE BUTTON LOGIC 👇
+        btnActivate.setOnClickListener(v -> {
             int selectedId = rgCountries.getCheckedRadioButtonId();
             String selectedCountry = "";
 
@@ -800,7 +801,6 @@ public class FloatingService extends Service {
             else if (selectedId == R.id.rb_singapore) selectedCountry = "SINGAPORE";
             else if (selectedId == R.id.rb_pakistan) selectedCountry = "PAKISTAN";
 
-            // 👇 UPDATED PERMISSION CHECK 👇
             Intent prepareIntent = android.net.VpnService.prepare(this);
             if (prepareIntent != null) {
                 Toast.makeText(this, "Permission needed! Please click Activate again after granting.", Toast.LENGTH_LONG).show();
@@ -817,7 +817,10 @@ public class FloatingService extends Service {
             
             Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
-         btnDisconnect.setOnClickListener(v -> {
+        });
+
+        // 👇 DISCONNECT BUTTON LOGIC (ADD THIS RIGHT BELOW THE ACTIVATE BUTTON) 👇
+        btnDisconnect.setOnClickListener(v -> {
             // 1. Send the polite disconnect signal
             Intent vpnIntent = new Intent(this, MyVpnService.class);
             vpnIntent.setAction("DISCONNECT");
@@ -829,5 +832,5 @@ public class FloatingService extends Service {
             Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
         });
-    }
-}
+        
+    } // 👈 This bracket closes the showVpnPopup() method. Do not delete it!
