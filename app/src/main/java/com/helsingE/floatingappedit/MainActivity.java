@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
                     if (c.isChecked()) {
                         if (selectedApps.size() >= 7) {
                             c.setChecked(false);
-                            Toast.makeText(MainActivity.this, "Max 6 apps allowed", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, "Max 7 apps allowed", Toast.LENGTH_SHORT).show();
                         } else {
                             selectedApps.add(pkg);
                         }
