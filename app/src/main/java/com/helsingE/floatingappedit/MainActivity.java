@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
 
         countText = new TextView(this);
         countText.setTextColor(Color.YELLOW);
-        countText.setText("Selected: " + selectedApps.size() + " / 6 apps");
+        countText.setText("Selected: " + selectedApps.size() + " / 6 apps (+ VPN)");
         root.addView(countText);
 
         Button startBtn = new Button(this);
@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
                 @Override public void onClick(View v) {
                     CheckBox c = (CheckBox) v;
                     if (c.isChecked()) {
-                        if (selectedApps.size() >= 6) {
+                        if (selectedApps.size() >= 7) {
                             c.setChecked(false);
                             Toast.makeText(MainActivity.this, "Max 6 apps allowed", Toast.LENGTH_SHORT).show();
                         } else {
@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
                         selectedApps.remove(pkg);
                     }
                     prefs.edit().putStringSet("selected_apps", new HashSet<>(selectedApps)).apply();
-                    countText.setText("Selected: " + selectedApps.size() + " / 6 apps");
+                   countText.setText("Selected: " + selectedApps.size() + " / 6 apps (+ VPN)");
                 }
             });
             list.addView(cb);
