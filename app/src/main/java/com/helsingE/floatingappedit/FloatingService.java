@@ -817,6 +817,17 @@ public class FloatingService extends Service {
             
             Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
+         btnDisconnect.setOnClickListener(v -> {
+            // 1. Send the polite disconnect signal
+            Intent vpnIntent = new Intent(this, MyVpnService.class);
+            vpnIntent.setAction("DISCONNECT");
+            startService(vpnIntent);
+
+            // 2. FORCE KILL the VPN service just to be sure
+            stopService(new Intent(this, MyVpnService.class));
+            
+            Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
+            popupWindow.dismiss();
         });
     }
 }
