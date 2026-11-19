@@ -833,4 +833,5 @@ public class FloatingService extends Service {
             popupWindow.dismiss();
         });
         
-    } // 👈 This bracket closes the showVpnPopup() method. Do not delete it!
+    }
+}// 👈 This bracket closes the showVpnPopup() method. Do not delete it!
