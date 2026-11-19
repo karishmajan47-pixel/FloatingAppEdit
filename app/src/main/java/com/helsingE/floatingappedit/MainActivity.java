@@ -58,18 +58,45 @@ public class MainActivity extends Activity {
         title.setTextSize(22);
         root.addView(title);
 
-        RadioGroup rg = new RadioGroup(this);
-        rg.setOrientation(RadioGroup.HORIZONTAL);
+                RadioGroup rg = new RadioGroup(this);
+        rg.setOrientation(RadioGroup.VERTICAL); // Changed to VERTICAL to fit all options
+        
         RadioButton rbEn = new RadioButton(this);
         rbEn.setText("English"); rbEn.setTextColor(Color.WHITE); rbEn.setId(1);
+        
         RadioButton rbUr = new RadioButton(this);
         rbUr.setText("Urdu"); rbUr.setTextColor(Color.WHITE); rbUr.setId(2);
-        rg.addView(rbEn); rg.addView(rbUr);
         
-        if (prefs.getString("lang", "en").equals("ur")) rbUr.setChecked(true); else rbEn.setChecked(true);
+        // 👇 NEW LANGUAGES ADDED HERE 👇
+        RadioButton rbZh = new RadioButton(this);
+        rbZh.setText("Chinese"); rbZh.setTextColor(Color.WHITE); rbZh.setId(3);
+        
+        RadioButton rbRu = new RadioButton(this);
+        rbRu.setText("Russian"); rbRu.setTextColor(Color.WHITE); rbRu.setId(4);
+        
+        RadioButton rbHi = new RadioButton(this);
+        rbHi.setText("Hindi"); rbHi.setTextColor(Color.WHITE); rbHi.setId(5);
+        
+        rg.addView(rbEn); rg.addView(rbUr); rg.addView(rbZh); rg.addView(rbRu); rg.addView(rbHi);
+        
+        // Load the saved language and check the correct button
+        String currentLang = prefs.getString("lang", "en");
+        if (currentLang.equals("ur")) rbUr.setChecked(true);
+        else if (currentLang.equals("zh-CN")) rbZh.setChecked(true);
+        else if (currentLang.equals("ru")) rbRu.setChecked(true);
+        else if (currentLang.equals("hi")) rbHi.setChecked(true);
+        else rbEn.setChecked(true);
+        
+        // Save the correct Google Translate language code when clicked
         rg.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(RadioGroup group, int checkedId) {
-                prefs.edit().putString("lang", checkedId == 2 ? "ur" : "en").apply();
+                String langCode = "en";
+                if (checkedId == 2) langCode = "ur";
+                else if (checkedId == 3) langCode = "zh-CN"; // Simplified Chinese
+                else if (checkedId == 4) langCode = "ru";
+                else if (checkedId == 5) langCode = "hi";
+                
+                prefs.edit().putString("lang", langCode).apply();
             }
         });
         root.addView(rg);
