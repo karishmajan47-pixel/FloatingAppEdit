@@ -183,7 +183,7 @@ public class FloatingService extends Service {
             List<String> pkgList = new ArrayList<>(sel);
             
             // Load your 5 selected apps
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < 6; i++) {
                 if (i < pkgList.size()) {
                     String pkg = pkgList.get(i);
                     try { icons.add(pm.getApplicationIcon(pkg)); packages.add(pkg); }
@@ -239,8 +239,8 @@ public class FloatingService extends Service {
 
             if (appsVisible) {
                 canvas.drawCircle(cx, cy, orbitR, ringPaint);
-                for (int i = 0; i < 6; i++) {
-                    float angle = (float)(2 * Math.PI / 6 * i) + rotation;
+                for (int i = 0; i < 7; i++) {
+                    float angle = (float)(2 * Math.PI / 7 * i) + rotation;
                     float x = cx + orbitR * (float)Math.cos(angle);
                     float y = cy + orbitR * (float)Math.sin(angle);
 
@@ -319,8 +319,8 @@ public class FloatingService extends Service {
                                 handler.postDelayed(singleTapRunnable, 300);
                             }
                         } else if (mode == 2 && appsVisible) {
-                            for (int i = 0; i < 6; i++) {
-                                float angle = (float)(2 * Math.PI / 6 * i) + rotation;
+                            for (int i = 0; i < 7; i++) {
+                                float angle = (float)(2 * Math.PI / 7 * i) + rotation;
                                 float ix = cx + orbitR * (float)Math.cos(angle);
                                 float iy = cy + orbitR * (float)Math.sin(angle);
                                 if (Math.hypot(e.getX() - ix, e.getY() - iy) < iconR * 1.5f) { 
