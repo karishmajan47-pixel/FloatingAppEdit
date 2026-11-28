@@ -5,4 +5,3 @@
     chmod +x wgcf
     ./wgcf register --accept-tos
     ./wgcf generate
-    
