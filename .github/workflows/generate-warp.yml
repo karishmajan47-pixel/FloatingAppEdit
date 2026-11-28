@@ -1,0 +1,17 @@
+name: Generate Real WARP Config
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download wgcf and generate config
+        run: |
+          curl -fsSL https://github.com -o wgcf
+          chmod +x wgcf
+          ./wgcf register --accept-tos
+          ./wgcf generate
+          cat wgcf-profile.conf
+          
