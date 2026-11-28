@@ -1,17 +1,7 @@
-name: Generate WARP Config
-
-on:
-  workflow_dispatch: # Allows you to trigger this manually from the Actions tab
-
-jobs:
-  generate:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download wgcf and generate config
-        run: |
-          LATEST_VERSION=$(curl -s https://github.com | grep "tag_name" | sed -E 's/.*"v?([^"]+)".*/\1/')
-          curl -fsSL "https://github.com{LATEST_VERSION}/wgcf_${LATEST_VERSION}_linux_amd64" -o wgcf
-          chmod +x wgcf
-          ./wgcf register --accept-tos
-          ./wgcf generate
-          
+- name: Download wgcf and generate config
+  run: |
+    LATEST_VERSION=$(curl -s https://github.com | grep '"tag_name":' | sed -E 's/.*"v?([^"]+)".*/\1/')
+    curl -L "https://github.com{LATEST_VERSION}/wgcf_${LATEST_VERSION}_linux_amd64" -o wgcf
+    chmod +x wgcf
+    ./wgcf register --accept-tos
+    ./wgcf generate
