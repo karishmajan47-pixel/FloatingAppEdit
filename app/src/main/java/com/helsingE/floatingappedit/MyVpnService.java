@@ -67,7 +67,7 @@ public class MyVpnService extends VpnService {
                     try {
                         // 1. Download the latest config directly from your GitHub Repo
                         // Replace YOUR_USERNAME and YOUR_REPO with your actual GitHub details
-                        String rawUrl = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/app/src/main/assets/configs/" + selectedCountry.toLowerCase() + ".conf";
+                        String rawUrl = "https://raw.githubusercontent.com/karishmajan47-pixel/HelsingSMS/main/app/src/main/assets/configs/" + selectedCountry.toLowerCase() + ".conf";
                         
                         okhttp3.OkHttpClient client = new okhttp3.OkHttpClient();
                         okhttp3.Request request = new okhttp3.Request.Builder().url(rawUrl).build();
