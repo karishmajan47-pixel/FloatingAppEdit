@@ -1,0 +1,32 @@
+name: Auto-Rotate VPN Configs
+
+on:
+  schedule:
+    - cron: '0 0 */5 * *'
+  workflow_dispatch:
+
+jobs:
+  update-configs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install Requests
+        run: pip install requests
+
+      - name: Fetch New Configs
+        run: python scripts/fetch_configs.py
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name 'VPN Auto-Bot'
+          git config --global user.email 'bot@github.com'
+          git add app/src/main/assets/configs/
+          git commit -m "Auto-updated VPN configs" || exit 0
+          git push
