@@ -792,10 +792,12 @@ public class FloatingService extends Service {
         Button btnDisconnect = popupView.findViewById(R.id.btn_disconnect_vpn);
 
                                 // 👇 ACTIVATE BUTTON LOGIC 👇
-        btnActivate.setOnClickListener(v -> {
+                btnActivate.setOnClickListener(v -> {
+            // 👇 DEBUG TOAST 1 👇
+            Toast.makeText(this, "Button Clicked!", Toast.LENGTH_SHORT).show();
+
             int selectedId = rgCountries.getCheckedRadioButtonId();
             String selectedCountry = "";
-
             if (selectedId == R.id.rb_india) selectedCountry = "INDIA";
             else if (selectedId == R.id.rb_mexico) selectedCountry = "MEXICO";
             else if (selectedId == R.id.rb_singapore) selectedCountry = "SINGAPORE";
@@ -803,12 +805,22 @@ public class FloatingService extends Service {
 
             Intent prepareIntent = android.net.VpnService.prepare(this);
             if (prepareIntent != null) {
-                Toast.makeText(this, "Permission needed! Please click Activate again after granting.", Toast.LENGTH_LONG).show();
+                // 👇 DEBUG TOAST 2 👇
+                Toast.makeText(this, "Permission needed! Opening popup...", Toast.LENGTH_LONG).show();
                 prepareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(prepareIntent);
                 popupWindow.dismiss();
                 return;
             }
+
+            // 👇 DEBUG TOAST 3 👇
+            Toast.makeText(this, "Starting Service for " + selectedCountry, Toast.LENGTH_SHORT).show();
+            Intent vpnIntent = new Intent(this, MyVpnService.class);
+            vpnIntent.putExtra("COUNTRY", selectedCountry);
+            startService(vpnIntent);
+            
+            popupWindow.dismiss();
+        });
 
             // If permission is already granted, start the service
             Intent vpnIntent = new Intent(this, MyVpnService.class);
