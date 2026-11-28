@@ -9,8 +9,15 @@ jobs:
     steps:
       - name: Download wgcf and generate config
         run: |
-          LATEST_VERSION=$(curl -s https://github.com | grep "tag_name" | cut -d '"' -f 4)
+          LATEST_VERSION=$(curl -s https://github.com | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
           curl -L "https://github.com{LATEST_VERSION}/wgcf_${LATEST_VERSION#v}_linux_amd64" -o wgcf
           chmod +x wgcf
           ./wgcf register --accept-tos
           ./wgcf generate
+
+      - name: Upload WARP Config Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: warp-config
+          path: wgcf-profile.conf
+          
