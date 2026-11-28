@@ -41,7 +41,7 @@ public class MyVpnService extends VpnService {
         if (intent != null) {
             String action = intent.getAction();
             
-                        if ("DISCONNECT".equals(action)) {
+            if ("DISCONNECT".equals(action)) {
                 try {
                     if (currentTunnel != null) {
                         backend.setState(currentTunnel, Tunnel.State.DOWN, null);
@@ -49,25 +49,22 @@ public class MyVpnService extends VpnService {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-                // Force the service and notification to die no matter what
                 Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
                 stopForeground(true);
                 stopSelf();
                 return START_NOT_STICKY;
             }
 
-            String selectedCountry = intent.getStringExtra("COUNTRY");
-            String configToUse = "";
-
-                        String selectedCountry = intent.getStringExtra("COUNTRY");
+            // 👇 THIS IS THE LINE THAT WAS BROKEN IN YOUR SCREENSHOT 👇
+            String selectedCountry = intent.getStringExtra("COUNTRY"); 
             
             if (selectedCountry != null && !selectedCountry.isEmpty()) {
                 // 👇 RUN CONNECTION ON BACKGROUND THREAD 👇
                 new Thread(() -> {
                     try {
                         // 1. Download the latest config directly from your GitHub Repo
-                        // Replace YOUR_USERNAME and YOUR_REPO with your actual GitHub details
-                        String rawUrl = "https://raw.githubusercontent.com/karishmajan47-pixel/HelsingSMS/main/app/src/main/assets/configs/" + selectedCountry.toLowerCase() + ".conf";
+                        // 👇 CHANGED TO FloatingAppEdit 👇
+                        String rawUrl = "https://raw.githubusercontent.com/karishmajan47-pixel/FloatingAppEdit/main/app/src/main/assets/configs/" + selectedCountry.toLowerCase() + ".conf";
                         
                         okhttp3.OkHttpClient client = new okhttp3.OkHttpClient();
                         okhttp3.Request request = new okhttp3.Request.Builder().url(rawUrl).build();
