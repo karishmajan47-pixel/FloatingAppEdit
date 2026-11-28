@@ -841,8 +841,9 @@ public class FloatingService extends Service {
             // 2. FORCE KILL the VPN service just to be sure
             stopService(new Intent(this, MyVpnService.class));
             
-            Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
         });
-    }
-}
+    } // 👈 This closes the showVpnPopup() method (Line 848)
+
+} // 👈 THIS IS THE FINAL BRACKET FOR THE CLASS. There should be NOTHING below this line.
