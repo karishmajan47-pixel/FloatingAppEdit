@@ -1,0 +1,26 @@
+name: Fetch Fresh VPN Configs
+on:
+  schedule:
+    - cron: '0 */12 * * *' # Every 12 hours
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Fetch Configs
+        run: |
+          mkdir -p app/src/main/assets/vpn_configs
+          # (This requires you to write a quick Python script to scrape the site. 
+          # Since sites block basic scraping, the easiest way is to use an existing free API like 'warp-generator')
+          
+      - name: Commit and Push
+        run: |
+          git config --global user.name 'VPN Bot'
+          git config --global user.email 'bot@github.com'
+          git add app/src/main/assets/vpn_configs/
+          git commit -m "Auto-updated VPN configs" || exit 0
+          git push
