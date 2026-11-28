@@ -9,8 +9,8 @@ jobs:
     steps:
       - name: Download wgcf and generate config
         run: |
-          LATEST_VERSION=$(curl -s https://github.com | grep "tag_name" | sed -E 's/.*"v?([^"]+)".*/\1/')
-          curl -L -o wgcf "https://github.com{LATEST_VERSION}/wgcf_${LATEST_VERSION#v}_linux_amd64"
+          LATEST_VERSION=$(curl -s https://github.com | grep '"tag_name":' | sed -E 's/.*"v?([^"]+)".*/\1/')
+          curl -fL -o wgcf "https://github.com{LATEST_VERSION}/wgcf_${LATEST_VERSION}_linux_amd64"
           chmod +x wgcf
           ./wgcf register --accept-tos
           ./wgcf generate
@@ -22,4 +22,3 @@ jobs:
           path: |
             wgcf-account.toml
             wgcf-profile.conf
-            
