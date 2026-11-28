@@ -791,30 +791,30 @@ public class FloatingService extends Service {
         Button btnActivate = popupView.findViewById(R.id.btn_activate_vpn);
         Button btnDisconnect = popupView.findViewById(R.id.btn_disconnect_vpn);
 
-                                // 👇 ACTIVATE BUTTON LOGIC 👇
-                btnActivate.setOnClickListener(v -> {
-            // 👇 DEBUG TOAST 1 👇
-            Toast.makeText(this, "Button Clicked!", Toast.LENGTH_SHORT).show();
-
+                // 👇 ACTIVATE BUTTON LOGIC 👇
+        btnActivate.setOnClickListener(v -> {
             int selectedId = rgCountries.getCheckedRadioButtonId();
             String selectedCountry = "";
+
             if (selectedId == R.id.rb_india) selectedCountry = "INDIA";
             else if (selectedId == R.id.rb_mexico) selectedCountry = "MEXICO";
             else if (selectedId == R.id.rb_singapore) selectedCountry = "SINGAPORE";
             else if (selectedId == R.id.rb_pakistan) selectedCountry = "PAKISTAN";
 
+            // Check VPN Permission
             Intent prepareIntent = android.net.VpnService.prepare(this);
             if (prepareIntent != null) {
-                // 👇 DEBUG TOAST 2 👇
-                Toast.makeText(this, "Permission needed! Opening popup...", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Permission needed! Please click Activate again after granting.", Toast.LENGTH_LONG).show();
                 prepareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(prepareIntent);
                 popupWindow.dismiss();
                 return;
             }
 
-            // 👇 DEBUG TOAST 3 👇
+            // Debug Toast
             Toast.makeText(this, "Starting Service for " + selectedCountry, Toast.LENGTH_SHORT).show();
+            
+            // Start Service
             Intent vpnIntent = new Intent(this, MyVpnService.class);
             vpnIntent.putExtra("COUNTRY", selectedCountry);
             startService(vpnIntent);
@@ -822,28 +822,19 @@ public class FloatingService extends Service {
             popupWindow.dismiss();
         });
 
-            // If permission is already granted, start the service
-            Intent vpnIntent = new Intent(this, MyVpnService.class);
-            vpnIntent.putExtra("COUNTRY", selectedCountry);
-            startService(vpnIntent);
-            
-            Toast.makeText(this, "Connecting to " + selectedCountry + "...", Toast.LENGTH_SHORT).show();
-            popupWindow.dismiss();
-        });
-
-        // 👇 DISCONNECT BUTTON LOGIC (ADD THIS RIGHT BELOW THE ACTIVATE BUTTON) 👇
+        // 👇 DISCONNECT BUTTON LOGIC 👇
         btnDisconnect.setOnClickListener(v -> {
-            // 1. Send the polite disconnect signal
             Intent vpnIntent = new Intent(this, MyVpnService.class);
             vpnIntent.setAction("DISCONNECT");
             startService(vpnIntent);
 
-            // 2. FORCE KILL the VPN service just to be sure
+            // Force stop the service
             stopService(new Intent(this, MyVpnService.class));
             
-                        Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
         });
-    } // 👈 This closes the showVpnPopup() method (Line 848)
+        
+    } // 👈 This closes the showVpnPopup() method
 
-} // 👈 THIS IS THE FINAL BRACKET FOR THE CLASS. There should be NOTHING below this line.
+} // 👈 THIS IS THE FINAL BRACKET FOR THE CLASS. Do not delete this.
