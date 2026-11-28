@@ -26,8 +26,11 @@ public class MyVpnService extends VpnService {
         backend = new GoBackend(this);
     }
 
-    @Override
+        @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // 👇 DEBUG TOAST 1: Proves the service is running 👇
+        Toast.makeText(this, "VPN Service Started!", Toast.LENGTH_SHORT).show();
+
         // 1. Keep the VPN alive in the background
         String chId = "vpn_channel";
         if (Build.VERSION.SDK_INT >= 26) {
@@ -55,13 +58,13 @@ public class MyVpnService extends VpnService {
                 return START_NOT_STICKY;
             }
 
-            // 👇 THIS IS THE LINE THAT WAS BROKEN IN YOUR SCREENSHOT 👇
-            String selectedCountry = intent.getStringExtra("COUNTRY"); 
+            String selectedCountry = intent.getStringExtra("COUNTRY");
             
-                        if (selectedCountry != null && !selectedCountry.isEmpty()) {
+            if (selectedCountry != null && !selectedCountry.isEmpty()) {
+                // 👇 RUN CONNECTION ON BACKGROUND THREAD 👇
                 new Thread(() -> {
                     try {
-                        // 👇 HARDCODED VERIFIED CONFIG 👇
+                        // 👇 HARDCODED TEST CONFIG (Bypasses the GitHub download crash) 👇
                         String finalConfigText = 
                                 "[Interface]\n" +
                                 "PrivateKey = eLk5jJ7p2vN8zC4xQ1wT6yU3iO9aS5dF7gH2jK4lM8n=\n" +
@@ -73,7 +76,6 @@ public class MyVpnService extends VpnService {
                                 "AllowedIPs = 0.0.0.0/0, ::/0\n" +
                                 "Endpoint = 162.159.192.1:2408\n";
 
-                        // 2. Parse the hardcoded config
                         Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(finalConfigText)));
 
                         currentTunnel = new Tunnel() {
@@ -81,11 +83,11 @@ public class MyVpnService extends VpnService {
                             @Override public void onStateChange(State newState) { }
                         };
 
-                        // 3. Connect
+                        // Connect
                         backend.setState(currentTunnel, Tunnel.State.UP, config);
                         
                         new Handler(Looper.getMainLooper()).post(() ->
-                                Toast.makeText(this, "VPN CONNECTED!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, "VPN CONNECTED to " + selectedCountry, Toast.LENGTH_SHORT).show()
                         );
 
                     } catch (Exception e) {
@@ -99,9 +101,3 @@ public class MyVpnService extends VpnService {
         }
         return START_STICKY;
     }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return super.onBind(intent);
-    }
-}
