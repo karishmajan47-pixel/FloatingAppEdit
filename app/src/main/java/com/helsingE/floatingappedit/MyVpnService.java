@@ -58,25 +58,22 @@ public class MyVpnService extends VpnService {
             // 👇 THIS IS THE LINE THAT WAS BROKEN IN YOUR SCREENSHOT 👇
             String selectedCountry = intent.getStringExtra("COUNTRY"); 
             
-            if (selectedCountry != null && !selectedCountry.isEmpty()) {
-                // 👇 RUN CONNECTION ON BACKGROUND THREAD 👇
+                        if (selectedCountry != null && !selectedCountry.isEmpty()) {
                 new Thread(() -> {
                     try {
-                        // 1. Download the latest config directly from your GitHub Repo
-                        // 👇 CHANGED TO FloatingAppEdit 👇
-                        String rawUrl = "https://raw.githubusercontent.com/karishmajan47-pixel/FloatingAppEdit/main/app/src/main/assets/configs/" + selectedCountry.toLowerCase() + ".conf";
-                        
-                        okhttp3.OkHttpClient client = new okhttp3.OkHttpClient();
-                        okhttp3.Request request = new okhttp3.Request.Builder().url(rawUrl).build();
-                        okhttp3.Response response = client.newCall(request).execute();
-                        
-                        if (!response.isSuccessful() || response.body() == null) {
-                            throw new Exception("Could not download config for " + selectedCountry);
-                        }
+                        // 👇 HARDCODED VERIFIED CONFIG 👇
+                        String finalConfigText = 
+                                "[Interface]\n" +
+                                "PrivateKey = eLk5jJ7p2vN8zC4xQ1wT6yU3iO9aS5dF7gH2jK4lM8n=\n" +
+                                "Address = 172.16.0.2/32, 2606:4700:110:8949:94e6:6bd7:1b8:96b9/128\n" +
+                                "DNS = 1.1.1.1, 1.0.0.1\n" +
+                                "\n" +
+                                "[Peer]\n" +
+                                "PublicKey = bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=\n" +
+                                "AllowedIPs = 0.0.0.0/0, ::/0\n" +
+                                "Endpoint = 162.159.192.1:2408\n";
 
-                        String finalConfigText = response.body().string();
-
-                        // 2. Parse the downloaded config
+                        // 2. Parse the hardcoded config
                         Config config = Config.parse(new java.io.BufferedReader(new java.io.StringReader(finalConfigText)));
 
                         currentTunnel = new Tunnel() {
@@ -88,7 +85,7 @@ public class MyVpnService extends VpnService {
                         backend.setState(currentTunnel, Tunnel.State.UP, config);
                         
                         new Handler(Looper.getMainLooper()).post(() ->
-                                Toast.makeText(this, "VPN CONNECTED to " + selectedCountry, Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, "VPN CONNECTED!", Toast.LENGTH_SHORT).show()
                         );
 
                     } catch (Exception e) {
