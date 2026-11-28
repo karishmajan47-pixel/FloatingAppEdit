@@ -844,6 +844,6 @@ public class FloatingService extends Service {
             Toast.makeText(this, "VPN Disconnected", Toast.LENGTH_SHORT).show();
             popupWindow.dismiss();
         });
-        
+}  
     }
 }// 👈 This bracket closes the showVpnPopup() method. Do not delete it!
