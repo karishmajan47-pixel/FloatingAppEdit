@@ -26,7 +26,7 @@ public class MyVpnService extends VpnService {
         backend = new GoBackend(this);
     }
 
-        @Override
+    @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         // 👇 DEBUG TOAST 1: Proves the service is running 👇
         Toast.makeText(this, "VPN Service Started!", Toast.LENGTH_SHORT).show();
@@ -101,3 +101,9 @@ public class MyVpnService extends VpnService {
         }
         return START_STICKY;
     }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return super.onBind(intent);
+    }
+} // 👈 THIS IS THE FINAL BRACKET THAT WAS MISSING
