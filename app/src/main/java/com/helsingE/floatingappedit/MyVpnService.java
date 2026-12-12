@@ -1,9 +1,14 @@
 package com.helsingE.floatingappedit;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
+
 import com.wireguard.android.backend.GoBackend;
 import com.wireguard.android.backend.Tunnel;
 import com.wireguard.config.Config;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -38,6 +43,13 @@ public class MyVpnService {
                 backend.setState(currentTunnel, Tunnel.State.UP, config);
             } catch (Exception e) {
                 e.printStackTrace();
+                new Handler(Looper.getMainLooper()).post(() ->
+                    Toast.makeText(
+                        context.getApplicationContext(),
+                        "VPN Error: " + e.getMessage(),
+                        Toast.LENGTH_LONG
+                    ).show()
+                );
             }
         });
     }
