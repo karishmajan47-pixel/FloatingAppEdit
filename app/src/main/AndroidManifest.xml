@@ -36,13 +36,13 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
         <service
-    android:name=".MyVpnService"
-    android:permission="android.permission.BIND_VPN_SERVICE"
-    android:exported="false">
-    <intent-filter>
-        <action android:name="android.net.VpnService" />
-    </intent-filter>
-          </service>
+        android:name="com.wireguard.android.backend.GoBackend$VpnService"
+        android:permission="android.permission.BIND_VPN_SERVICE"
+        android:exported="false">
+        <intent-filter>
+            <action android:name="android.net.VpnService" />
+        </intent-filter>
+    </service>
                 <receiver android:name=".CalculatorWidget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
