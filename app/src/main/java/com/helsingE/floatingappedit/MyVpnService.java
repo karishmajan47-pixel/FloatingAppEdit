@@ -26,6 +26,7 @@ public class MyVpnService {
             "https://githubusercontent.com";
 
     public static void connect(Context context, String configFileName) {
+        Handler mainHandler = new Handler(Looper.getMainLooper());
         executor.execute(() -> {
             try {
                 if (backend == null) {
@@ -41,8 +42,8 @@ public class MyVpnService {
                 }
 
                 Config config;
+                String source;
                 try {
-                    // 1. Download latest config from your GitHub repo
                     URL url = new URL(GITHUB_RAW_BASE + configFileName);
                     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                     conn.setConnectTimeout(5000);
@@ -50,21 +51,30 @@ public class MyVpnService {
                     BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                     config = Config.parse(reader);
                     reader.close();
+                    source = "GitHub";
                 } catch (Exception netEx) {
-                    // 2. Fallback to bundled assets/configs/ file if offline
                     InputStream is = context.getAssets().open("configs/" + configFileName);
                     BufferedReader reader = new BufferedReader(new InputStreamReader(is));
                     config = Config.parse(reader);
                     reader.close();
+                    source = "Local APK";
                 }
 
-                backend.setState(currentTunnel, Tunnel.State.UP, config);
-            } catch (Exception e) {
-                e.printStackTrace();
-                new Handler(Looper.getMainLooper()).post(() ->
+                Tunnel.State state = backend.setState(currentTunnel, Tunnel.State.UP, config);
+                String finalSource = source;
+                mainHandler.post(() ->
                     Toast.makeText(
                         context.getApplicationContext(),
-                        "VPN Error: " + e.getMessage(),
+                        "VPN " + state + " (" + finalSource + ")",
+                        Toast.LENGTH_LONG
+                    ).show()
+                );
+            } catch (Throwable e) {
+                e.printStackTrace();
+                mainHandler.post(() ->
+                    Toast.makeText(
+                        context.getApplicationContext(),
+                        "VPN Error: " + e.getClass().getSimpleName() + " - " + e.getMessage(),
                         Toast.LENGTH_LONG
                     ).show()
                 );
@@ -78,7 +88,7 @@ public class MyVpnService {
                 if (backend != null && currentTunnel != null) {
                     backend.setState(currentTunnel, Tunnel.State.DOWN, null);
                 }
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 e.printStackTrace();
             }
         });
