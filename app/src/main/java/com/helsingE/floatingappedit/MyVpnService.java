@@ -22,8 +22,9 @@ public class MyVpnService {
     private static Tunnel currentTunnel;
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    private static final String GITHUB_RAW_BASE =
-            "https://githubusercontent.com";
+        private static final String GITHUB_RAW_BASE =
+            "https://raw.githubusercontent." + "com/karishmajan47-pixel/FloatingAppEdit/main/app/src/main/assets/configs/";
+
 
     public static void connect(Context context, String configFileName) {
         Handler mainHandler = new Handler(Looper.getMainLooper());
