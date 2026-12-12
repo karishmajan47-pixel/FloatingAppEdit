@@ -12,6 +12,8 @@ import com.wireguard.config.Config;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -19,6 +21,9 @@ public class MyVpnService {
     private static GoBackend backend;
     private static Tunnel currentTunnel;
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private static final String GITHUB_RAW_BASE =
+            "https://githubusercontent.com";
 
     public static void connect(Context context, String configFileName) {
         executor.execute(() -> {
@@ -35,10 +40,23 @@ public class MyVpnService {
                     };
                 }
 
-                InputStream is = context.getAssets().open("configs/" + configFileName);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(is));
-                Config config = Config.parse(reader);
-                reader.close();
+                Config config;
+                try {
+                    // 1. Download latest config from your GitHub repo
+                    URL url = new URL(GITHUB_RAW_BASE + configFileName);
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setConnectTimeout(5000);
+                    conn.setReadTimeout(5000);
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    config = Config.parse(reader);
+                    reader.close();
+                } catch (Exception netEx) {
+                    // 2. Fallback to bundled assets/configs/ file if offline
+                    InputStream is = context.getAssets().open("configs/" + configFileName);
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+                    config = Config.parse(reader);
+                    reader.close();
+                }
 
                 backend.setState(currentTunnel, Tunnel.State.UP, config);
             } catch (Exception e) {
