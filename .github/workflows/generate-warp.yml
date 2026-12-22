@@ -10,16 +10,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Go and wgcf
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.22'
-
-      - name: Generate WARP config
+      - name: Download wgcf and generate config
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          go install https://github.com
-          $(go env GOPATH)/bin/wgcf register --accept-tos
-          $(go env GOPATH)/bin/wgcf generate
+          gh release download --repo ViRb3/wgcf --pattern "*_linux_amd64" -O wgcf
+          chmod +x wgcf
+          ./wgcf register --accept-tos
+          ./wgcf generate
 
           # Format for Android 4G (IPv4 only + MTU 1280)
           sed -i 's/^MTU = .*/MTU = 1280/' wgcf-profile.conf
