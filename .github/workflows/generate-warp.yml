@@ -11,14 +11,19 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download wgcf and generate config
-  run: |
-    LATEST_VERSION=$(curl -s https://github.com | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-    echo "Latest version: $LATEST_VERSION"
+        run: |
+          LATEST_VERSION=$(curl -s https://github.com | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_NUM=${LATEST_VERSION#v}
+          echo "Latest version: $LATEST_VERSION"
 
-          curl -fsSL "https://github.com{LATEST_VERSION}/wgcf_${LATEST_VERSION}_linux_amd64" -o wgcf
+          curl -fsSL "https://github.com{LATEST_VERSION}/wgcf_${VERSION_NUM}_linux_amd64" -o wgcf
           chmod +x wgcf
           ./wgcf register --accept-tos
           ./wgcf generate
+
+          # Format for Android 4G (IPv4 only + MTU 1280)
+          sed -i 's/^MTU = .*/MTU = 1280/' wgcf-profile.conf
+          sed -i 's/^AllowedIPs = .*/AllowedIPs = 0.0.0.0\/0/' wgcf-profile.conf
 
       - name: Upload generated profile
         uses: actions/upload-artifact@v4
