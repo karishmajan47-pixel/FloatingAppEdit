@@ -1,8 +1,14 @@
 name: Fetch Fresh VPN Configs
 on:
   schedule:
-    - cron: '0 */12 * * *' # Every 12 hours
+    - cron: '0 */12 * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - 'app/src/main/assets/configs/*.conf'
+
+permissions:
+  contents: write
 
 jobs:
   fetch:
@@ -11,16 +17,32 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Fetch Configs
+      - name: Enforce Android 4G Compatibility (MTU & IPv4)
         run: |
-          mkdir -p app/src/main/assets/vpn_configs
-          # (This requires you to write a quick Python script to scrape the site. 
-          # Since sites block basic scraping, the easiest way is to use an existing free API like 'warp-generator')
-          
+          python3 - << 'EOF'
+          import glob, re
+
+          for path in glob.glob("app/src/main/assets/configs/*.conf"):
+              with open(path, "r") as f:
+                  text = f.read()
+
+              # Remove IPv6 ::/0 so Android GoBackend doesn't black-hole 4G traffic
+              text = re.sub(r'AllowedIPs\s*=.*', 'AllowedIPs = 0.0.0.0/0', text)
+
+              # Ensure MTU = 1280 exists under [Interface] for mobile data
+              if re.search(r'^\s*MTU\s*=', text, re.M):
+                  text = re.sub(r'^\s*MTU\s*=.*', 'MTU = 1280', text, flags=re.M)
+              else:
+                  text = text.replace('[Interface]\n', '[Interface]\nMTU = 1280\n', 1)
+
+              with open(path, "w") as f:
+                  f.write(text)
+          EOF
+
       - name: Commit and Push
         run: |
           git config --global user.name 'VPN Bot'
           git config --global user.email 'bot@github.com'
-          git add app/src/main/assets/vpn_configs/
-          git commit -m "Auto-updated VPN configs" || exit 0
+          git add app/src/main/assets/configs/
+          git commit -m "Auto-formatted VPN configs for Android 4G" || exit 0
           git push
